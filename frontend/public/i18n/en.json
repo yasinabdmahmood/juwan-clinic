@@ -27,7 +27,11 @@
     "save": "Save",
     "saved": "Saved.",
     "search": "Search",
-    "skipToContent": "Skip to main content"
+    "skipToContent": "Skip to main content",
+    "breadcrumb": "Breadcrumb",
+    "clearFilters": "Clear filters",
+    "from": "From",
+    "to": "To"
   },
   "dashboard": {
     "welcome": "Welcome, {{name}}",
@@ -52,7 +56,9 @@
     "toggle": "Open or close the menu",
     "dashboard": "Dashboard",
     "users": "Staff accounts",
-    "departments": "Departments"
+    "departments": "Departments",
+    "patients": "Patients",
+    "visits": "Visits"
   },
   "paginator": {
     "perPage": "Rows per page",
@@ -104,5 +110,75 @@
   },
   "validation": {
     "required": "This field is required."
+  },
+  "cases": {
+    "add": "New case",
+    "created": "Case opened.",
+    "description": "Description",
+    "edit": "Edit case",
+    "none": "No cases yet. Open a case to start recording visits.",
+    "startedOn": "Started on",
+    "status": "Status",
+    "title": "Case title",
+    "titleHint": "For example: Acne treatment, or Laser hair removal (6 sessions)",
+    "visitCount": "{{count}} visits"
+  },
+  "caseStatus": {
+    "open": "Open",
+    "completed": "Completed",
+    "cancelled": "Cancelled"
+  },
+  "gender": {
+    "F": "Female",
+    "M": "Male"
+  },
+  "patients": {
+    "title": "Patients",
+    "add": "New patient",
+    "edit": "Edit patient",
+    "created": "Patient registered.",
+    "name": "Full name",
+    "fileNumber": "File no.",
+    "phone": "Phone",
+    "gender": "Gender",
+    "age": "Age",
+    "birthDate": "Date of birth",
+    "address": "Address",
+    "allergies": "Allergies",
+    "allergiesHint": "Shown as a warning on the patient's page.",
+    "medicalHistory": "Medical history",
+    "notes": "Notes",
+    "medical": "Medical information",
+    "noAllergies": "No known allergies.",
+    "info": "Patient details",
+    "registered": "Registered",
+    "years": "{{age}} years",
+    "cases": "Cases",
+    "casesSummary": "{{open}} open / {{total}} total",
+    "lastVisit": "Last visit",
+    "department": "Department",
+    "practitioner": "Practitioner",
+    "visitDates": "Visit dates",
+    "searchLabel": "Search by name, phone, file no. or case",
+    "found": "{{count}} patients",
+    "notFound": "This patient doesn't exist or isn't in your departments.",
+    "backToList": "Back to patients"
+  },
+  "visits": {
+    "title": "Visits",
+    "add": "Add visit",
+    "edit": "Edit visit",
+    "created": "Visit recorded.",
+    "date": "Date",
+    "time": "Time",
+    "dates": "Dates",
+    "notes": "Notes",
+    "notesHint": "What was done, observations, next steps.",
+    "noNotes": "No notes.",
+    "none": "No visits yet.",
+    "patient": "Patient",
+    "case": "Case",
+    "found": "{{count}} visits",
+    "searchLabel": "Search by patient or case"
   }
 }

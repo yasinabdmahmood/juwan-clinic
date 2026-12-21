@@ -1,6 +1,7 @@
 import { Routes } from '@angular/router';
 import { authGuard, guestGuard, roleGuard } from './core/guards';
 import { Shell } from './layout/shell';
+import { CLINICAL_READ } from './core/models';
 
 export const routes: Routes = [
   {
@@ -17,6 +18,24 @@ export const routes: Routes = [
         path: '',
         pathMatch: 'full',
         loadComponent: () => import('./features/dashboard/dashboard').then((m) => m.Dashboard),
+      },
+      {
+        path: 'patients',
+        canActivate: [roleGuard],
+        data: { roles: CLINICAL_READ },
+        loadComponent: () => import('./features/patients/patient-list').then((m) => m.PatientList),
+      },
+      {
+        path: 'patients/:id',
+        canActivate: [roleGuard],
+        data: { roles: CLINICAL_READ },
+        loadComponent: () => import('./features/patients/patient-detail').then((m) => m.PatientDetail),
+      },
+      {
+        path: 'visits',
+        canActivate: [roleGuard],
+        data: { roles: CLINICAL_READ },
+        loadComponent: () => import('./features/visits/visit-list').then((m) => m.VisitList),
       },
       {
         path: 'users',

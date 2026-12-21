@@ -1,0 +1,156 @@
+<div class="page">
+  @if (!data()) {
+    <mat-progress-bar mode="indeterminate" [attr.aria-label]="'common.loading' | translate" />
+  } @else if (data()!.notFound) {
+    <div class="surface-card not-found" role="alert">
+      <mat-icon aria-hidden="true">person_off</mat-icon>
+      <p>{{ 'patients.notFound' | translate }}</p>
+      <a mat-button routerLink="/patients">{{ 'patients.backToList' | translate }}</a>
+    </div>
+  } @else if (patient(); as p) {
+    <nav class="breadcrumb" [attr.aria-label]="'common.breadcrumb' | translate">
+      <a routerLink="/patients">{{ 'patients.title' | translate }}</a>
+      <mat-icon aria-hidden="true" class="crumb-sep">chevron_right</mat-icon>
+      <span aria-current="page">{{ p.full_name }}</span>
+    </nav>
+
+    <div class="page-header">
+      <h1>
+        {{ p.full_name }}
+        <span class="file-no"><bdi>{{ p.file_number }}</bdi></span>
+      </h1>
+      @if (canWrite) {
+        <button mat-stroked-button (click)="editPatient()">
+          <mat-icon>edit</mat-icon>
+          {{ 'patients.edit' | translate }}
+        </button>
+      }
+    </div>
+
+    <div class="row g-3">
+      <div class="col-12 col-lg-4">
+        <section class="surface-card h-100" aria-labelledby="info-title">
+          <h2 id="info-title">{{ 'patients.info' | translate }}</h2>
+          <dl class="facts">
+            <dt>{{ 'patients.phone' | translate }}</dt>
+            <dd><bdi>{{ p.phone || '—' }}</bdi></dd>
+            <dt>{{ 'patients.gender' | translate }}</dt>
+            <dd>{{ 'gender.' + p.gender | translate }}</dd>
+            <dt>{{ 'patients.birthDate' | translate }}</dt>
+            <dd>
+              {{ p.birth_date | appDate }}
+              @if (p.age !== null) {
+                ({{ 'patients.years' | translate: { age: p.age } }})
+              }
+            </dd>
+            <dt>{{ 'patients.address' | translate }}</dt>
+            <dd>{{ p.address || '—' }}</dd>
+            <dt>{{ 'patients.registered' | translate }}</dt>
+            <dd>{{ p.created_at | appDate }}</dd>
+          </dl>
+        </section>
+      </div>
+
+      <div class="col-12 col-lg-8">
+        <section class="surface-card h-100" aria-labelledby="medical-title">
+          <h2 id="medical-title">{{ 'patients.medical' | translate }}</h2>
+          @if (p.allergies) {
+            <div class="allergy" role="note">
+              <mat-icon aria-hidden="true">warning</mat-icon>
+              <div>
+                <strong>{{ 'patients.allergies' | translate }}:</strong>
+                {{ p.allergies }}
+              </div>
+            </div>
+          } @else {
+            <p class="muted">{{ 'patients.noAllergies' | translate }}</p>
+          }
+          <h3>{{ 'patients.medicalHistory' | translate }}</h3>
+          <p class="pre" dir="auto">{{ p.medical_history || '—' }}</p>
+          @if (p.notes) {
+            <h3>{{ 'patients.notes' | translate }}</h3>
+            <p class="pre" dir="auto">{{ p.notes }}</p>
+          }
+        </section>
+      </div>
+    </div>
+
+    <section class="cases" aria-labelledby="cases-title">
+      <div class="page-header">
+        <h2 id="cases-title" class="section-title">{{ 'patients.cases' | translate }}</h2>
+        @if (canWrite) {
+          <button mat-flat-button (click)="addCase()">
+            <mat-icon>add</mat-icon>
+            {{ 'cases.add' | translate }}
+          </button>
+        }
+      </div>
+
+      @if (data()!.cases.length === 0) {
+        <div class="surface-card muted">{{ 'cases.none' | translate }}</div>
+      }
+
+      <mat-accordion multi>
+        @for (c of data()!.cases; track c.id; let first = $first) {
+          <mat-expansion-panel [expanded]="first">
+            <mat-expansion-panel-header>
+              <mat-panel-title><bdi>{{ c.title }}</bdi></mat-panel-title>
+              <mat-panel-description>
+                <span class="chip">{{ lookups.department(c.department) | deptName }}</span>
+                <span class="status" [class]="'status status-' + c.status">{{ 'caseStatus.' + c.status | translate }}</span>
+                <span class="hide-sm">{{ 'cases.visitCount' | translate: { count: c.visit_count } }}</span>
+              </mat-panel-description>
+            </mat-expansion-panel-header>
+
+            <div class="case-meta">
+              <span><mat-icon aria-hidden="true">event</mat-icon>{{ 'cases.startedOn' | translate }}: {{ c.started_on | appDate }}</span>
+              <span><mat-icon aria-hidden="true">stethoscope</mat-icon>{{ c.practitioner_name || '—' }}</span>
+            </div>
+            @if (c.description) {
+              <p class="pre" dir="auto">{{ c.description }}</p>
+            }
+
+            <h3 class="visits-title">{{ 'visits.title' | translate }}</h3>
+            <ol class="timeline">
+              @for (v of visitsByCase().get(c.id) ?? []; track v.id) {
+                <li>
+                  <div class="visit-head">
+                    <strong>{{ v.visit_date | appDate: 'datetime' }}</strong>
+                    <span class="muted">{{ v.practitioner_name || '—' }}</span>
+                    @if (canWrite) {
+                      <button
+                        mat-icon-button
+                        class="visit-edit"
+                        (click)="editVisit(c, v)"
+                        [attr.aria-label]="'visits.edit' | translate"
+                        [matTooltip]="'visits.edit' | translate"
+                      >
+                        <mat-icon>edit</mat-icon>
+                      </button>
+                    }
+                  </div>
+                  <p class="pre" dir="auto">{{ v.notes || ('visits.noNotes' | translate) }}</p>
+                </li>
+              } @empty {
+                <li class="muted">{{ 'visits.none' | translate }}</li>
+              }
+            </ol>
+
+            @if (canWrite) {
+              <mat-action-row>
+                <button mat-button (click)="editCase(c)">
+                  <mat-icon>edit</mat-icon>
+                  {{ 'cases.edit' | translate }}
+                </button>
+                <button mat-flat-button (click)="addVisit(c)">
+                  <mat-icon>add</mat-icon>
+                  {{ 'visits.add' | translate }}
+                </button>
+              </mat-action-row>
+            }
+          </mat-expansion-panel>
+        }
+      </mat-accordion>
+    </section>
+  }
+</div>

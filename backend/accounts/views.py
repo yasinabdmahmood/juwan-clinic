@@ -49,3 +49,27 @@ class UserViewSet(viewsets.ModelViewSet):
     @action(detail=False, methods=["get"])
     def roles(self, request):
         return Response([{"value": v, "label": l} for v, l in Role.choices])
+
+
+class PractitionerListView(viewsets.ReadOnlyModelViewSet):
+    """Active doctors/practitioners, for pickers. ?department=<id> narrows the list."""
+
+    serializer_class = None
+    pagination_class = None
+
+    def get_queryset(self):
+        qs = User.objects.filter(role=Role.DOCTOR, is_active=True).prefetch_related("departments")
+        dept = self.request.query_params.get("department")
+        if dept:
+            qs = qs.filter(departments=dept)
+        return qs.order_by("first_name", "last_name")
+
+    def list(self, request):
+        return Response([
+            {
+                "id": u.id,
+                "name": f"{u.first_name} {u.last_name}".strip() or u.username,
+                "department_ids": [d.id for d in u.departments.all()],
+            }
+            for u in self.get_queryset()
+        ])

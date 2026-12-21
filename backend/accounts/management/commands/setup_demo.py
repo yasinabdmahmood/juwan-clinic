@@ -14,6 +14,7 @@ USERS = [
     ("admin", "Sara", "Admin", Role.ADMIN, []),
     ("manager", "Omar", "Hassan", Role.MANAGER, []),
     ("doctor", "Layla", "Kareem", Role.DOCTOR, ["Dermatology", "Laser"]),
+    ("doctor2", "Rana", "Jassim", Role.DOCTOR, ["Hair", "Skin care"]),
     ("reception", "Noor", "Ali", Role.RECEPTIONIST, []),
     ("accountant", "Ahmed", "Saleh", Role.ACCOUNTANT, []),
     ("inventory", "Zainab", "Mahdi", Role.INVENTORY, ["Skin care"]),
@@ -39,6 +40,11 @@ class Command(BaseCommand):
                     user.is_staff = user.is_superuser = True
                 user.save()
                 user.departments.set([depts[n] for n in dept_names])
+        from patients.demo import create_sample_patients
+
+        created = create_sample_patients()
+        if created:
+            self.stdout.write(f"Added {created} sample patients.")
         self.stdout.write(self.style.SUCCESS(
             f"Demo ready. Log in as any of: {', '.join(u[0] for u in USERS)} (password {PASSWORD})"
         ))

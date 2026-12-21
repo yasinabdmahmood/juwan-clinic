@@ -1,6 +1,8 @@
 import { HttpClient, HttpParams } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
-import { Department, Page, User } from './models';
+import { Case, Department, Page, Patient, PatientRow, Practitioner, User, Visit } from './models';
+
+export type Query = Record<string, string | number | boolean | null | undefined>;
 
 function params(obj: Record<string, string | number | boolean | null | undefined>): HttpParams {
   let p = new HttpParams();
@@ -37,5 +39,49 @@ export class ApiService {
   }
   setUserPassword(id: number, password: string) {
     return this.http.post(`/api/users/${id}/set-password/`, { password });
+  }
+
+  // Practitioners (doctors), for pickers
+  practitioners(department?: number | null) {
+    return this.http.get<Practitioner[]>('/api/practitioners/', { params: params({ department }) });
+  }
+
+  // Patients
+  patients(query: Query) {
+    return this.http.get<Page<PatientRow>>('/api/patients/', { params: params(query) });
+  }
+  patient(id: number) {
+    return this.http.get<Patient>(`/api/patients/${id}/`);
+  }
+  createPatient(p: Partial<Patient>) {
+    return this.http.post<Patient>('/api/patients/', p);
+  }
+  updatePatient(id: number, p: Partial<Patient>) {
+    return this.http.patch<Patient>(`/api/patients/${id}/`, p);
+  }
+
+  // Cases
+  cases(query: Query) {
+    return this.http.get<Case[]>('/api/cases/', { params: params(query) });
+  }
+  createCase(c: Partial<Case>) {
+    return this.http.post<Case>('/api/cases/', c);
+  }
+  updateCase(id: number, c: Partial<Case>) {
+    return this.http.patch<Case>(`/api/cases/${id}/`, c);
+  }
+
+  // Visits
+  visits(query: Query) {
+    return this.http.get<Page<Visit>>('/api/visits/', { params: params(query) });
+  }
+  createVisit(v: Partial<Visit>) {
+    return this.http.post<Visit>('/api/visits/', v);
+  }
+  updateVisit(id: number, v: Partial<Visit>) {
+    return this.http.patch<Visit>(`/api/visits/${id}/`, v);
+  }
+  deleteVisit(id: number) {
+    return this.http.delete(`/api/visits/${id}/`);
   }
 }

@@ -1,4 +1,4 @@
-import { Role } from '../core/models';
+import { CLINICAL_READ, Role } from '../core/models';
 
 export interface NavItem {
   path: string;
@@ -10,6 +10,8 @@ export interface NavItem {
 // Later steps add Patients, Calendar, Inventory, Finance and Reports here.
 export const NAV_ITEMS: NavItem[] = [
   { path: '/', icon: 'dashboard', label: 'nav.dashboard' },
+  { path: '/patients', icon: 'personal_injury', label: 'nav.patients', roles: CLINICAL_READ },
+  { path: '/visits', icon: 'event_note', label: 'nav.visits', roles: CLINICAL_READ },
   { path: '/users', icon: 'group', label: 'nav.users', roles: ['admin'] },
   { path: '/departments', icon: 'apartment', label: 'nav.departments', roles: ['admin'] },
 ];
