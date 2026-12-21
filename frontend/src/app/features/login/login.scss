@@ -1,0 +1,63 @@
+.login-page {
+  min-height: 100vh;
+  display: grid;
+  place-items: center;
+  padding: 24px;
+  background: linear-gradient(135deg, var(--mat-sys-primary-container), var(--mat-sys-tertiary-container));
+}
+
+.lang-switch {
+  position: absolute;
+  top: 16px;
+  inset-inline-end: 16px;
+}
+
+.login-card {
+  width: min(420px, 100%);
+  background: var(--mat-sys-surface);
+  border-radius: 24px;
+  padding: 32px;
+  box-shadow: var(--mat-sys-level2);
+  text-align: center;
+}
+
+.logo {
+  font-size: 48px;
+  width: 48px;
+  height: 48px;
+  color: var(--mat-sys-primary);
+}
+
+h1 {
+  font: var(--mat-sys-headline-medium);
+  margin: 8px 0 4px;
+}
+
+.subtitle {
+  color: var(--mat-sys-on-surface-variant);
+  margin: 0 0 24px;
+}
+
+form {
+  text-align: start;
+}
+
+.error {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 12px;
+  margin-block-end: 16px;
+  border-radius: 12px;
+  background: var(--mat-sys-error-container);
+  color: var(--mat-sys-on-error-container);
+}
+
+.submit {
+  height: 48px;
+  margin-block-start: 8px;
+}
+
+mat-progress-spinner {
+  display: inline-block;
+}

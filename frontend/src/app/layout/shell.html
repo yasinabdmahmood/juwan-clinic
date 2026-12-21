@@ -1,0 +1,76 @@
+<a class="skip-link" href="#main">{{ 'common.skipToContent' | translate }}</a>
+
+<mat-sidenav-container class="shell">
+  <mat-sidenav
+    #drawer
+    [mode]="isNarrow() ? 'over' : 'side'"
+    [opened]="!isNarrow()"
+    class="sidenav"
+    [attr.aria-label]="'nav.label' | translate"
+  >
+    <div class="brand">
+      <mat-icon aria-hidden="true">spa</mat-icon>
+      <span>{{ 'app.name' | translate }}</span>
+    </div>
+    <mat-nav-list>
+      @for (item of navItems(); track item.path) {
+        <a
+          mat-list-item
+          [routerLink]="item.path"
+          routerLinkActive
+          #rla="routerLinkActive"
+          [routerLinkActiveOptions]="{ exact: item.path === '/' }"
+          [activated]="rla.isActive"
+          [attr.aria-current]="rla.isActive ? 'page' : null"
+          (click)="isNarrow() && drawer.close()"
+        >
+          <mat-icon matListItemIcon aria-hidden="true">{{ item.icon }}</mat-icon>
+          <span matListItemTitle>{{ item.label | translate }}</span>
+        </a>
+      }
+    </mat-nav-list>
+  </mat-sidenav>
+
+  <mat-sidenav-content>
+    <mat-toolbar class="toolbar">
+      @if (isNarrow()) {
+        <button mat-icon-button (click)="drawer.toggle()" [attr.aria-label]="'nav.toggle' | translate">
+          <mat-icon>menu</mat-icon>
+        </button>
+      }
+      <span class="spacer"></span>
+
+      <button
+        mat-stroked-button
+        (click)="lang.toggle()"
+        [attr.lang]="lang.current === 'ar' ? 'en' : 'ar'"
+        [attr.aria-label]="'lang.switchLabel' | translate"
+      >
+        <mat-icon>translate</mat-icon>
+        {{ lang.current === 'ar' ? 'English' : 'العربية' }}
+      </button>
+
+      @if (auth.user(); as user) {
+        <button mat-button [matMenuTriggerFor]="userMenu" class="user-button" [attr.aria-label]="'user.menu' | translate">
+          <span class="avatar" aria-hidden="true">{{ initials() }}</span>
+          <span class="user-text">
+            <span class="user-name">{{ user.first_name || user.username }} {{ user.last_name }}</span>
+            <span class="user-role">{{ 'roles.' + user.role | translate }}</span>
+          </span>
+        </button>
+        <mat-menu #userMenu="matMenu">
+          <div class="menu-info" role="presentation">{{ user.username }}</div>
+          <mat-divider />
+          <button mat-menu-item (click)="auth.logout()">
+            <mat-icon>logout</mat-icon>
+            <span>{{ 'auth.logout' | translate }}</span>
+          </button>
+        </mat-menu>
+      }
+    </mat-toolbar>
+
+    <main id="main" tabindex="-1">
+      <router-outlet />
+    </main>
+  </mat-sidenav-content>
+</mat-sidenav-container>

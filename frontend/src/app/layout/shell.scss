@@ -1,0 +1,74 @@
+.shell {
+  height: 100vh;
+}
+
+.sidenav {
+  width: 248px;
+  background: var(--mat-sys-surface);
+  border-inline-end: 1px solid var(--mat-sys-outline-variant);
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 20px 20px 12px;
+  font: var(--mat-sys-title-large);
+  color: var(--mat-sys-primary);
+}
+
+.toolbar {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  gap: 8px;
+  background: var(--mat-sys-surface);
+  border-block-end: 1px solid var(--mat-sys-outline-variant);
+}
+
+.spacer {
+  flex: 1;
+}
+
+.user-button {
+  height: auto;
+  padding-block: 4px;
+}
+
+.avatar {
+  display: inline-grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: var(--mat-sys-primary-container);
+  color: var(--mat-sys-on-primary-container);
+  font-weight: 500;
+  margin-inline-end: 8px;
+}
+
+.user-text {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: flex-start;
+  line-height: 1.2;
+  vertical-align: middle;
+}
+
+.user-name {
+  font: var(--mat-sys-label-large);
+}
+
+.user-role {
+  font: var(--mat-sys-label-small);
+  color: var(--mat-sys-on-surface-variant);
+}
+
+.menu-info {
+  padding: 8px 16px;
+  color: var(--mat-sys-on-surface-variant);
+}
+
+main:focus {
+  outline: none;
+}

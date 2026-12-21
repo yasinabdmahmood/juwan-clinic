@@ -1,0 +1,71 @@
+<main class="login-page">
+  <div class="lang-switch">
+    <button
+      mat-stroked-button
+      type="button"
+      (click)="lang.toggle()"
+      [attr.lang]="lang.current === 'ar' ? 'en' : 'ar'"
+      [attr.aria-label]="'lang.switchLabel' | translate"
+    >
+      <mat-icon>translate</mat-icon>
+      {{ lang.current === 'ar' ? 'English' : 'العربية' }}
+    </button>
+  </div>
+
+  <section class="login-card" aria-labelledby="login-title">
+    <mat-icon class="logo" aria-hidden="true">spa</mat-icon>
+    <h1 id="login-title">{{ 'app.name' | translate }}</h1>
+    <p class="subtitle">{{ 'auth.subtitle' | translate }}</p>
+
+    <form [formGroup]="form" (ngSubmit)="submit()" novalidate>
+      @if (error(); as err) {
+        <div class="error" role="alert">
+          <mat-icon aria-hidden="true">error</mat-icon>
+          {{ err | translate }}
+        </div>
+      }
+
+      <mat-form-field class="full-width">
+        <mat-label>{{ 'auth.username' | translate }}</mat-label>
+        <input matInput formControlName="username" autocomplete="username" required />
+        <mat-icon matPrefix aria-hidden="true">person</mat-icon>
+        @if (form.controls.username.hasError('required')) {
+          <mat-error>{{ 'validation.required' | translate }}</mat-error>
+        }
+      </mat-form-field>
+
+      <mat-form-field class="full-width">
+        <mat-label>{{ 'auth.password' | translate }}</mat-label>
+        <input
+          matInput
+          [type]="showPassword() ? 'text' : 'password'"
+          formControlName="password"
+          autocomplete="current-password"
+          required
+        />
+        <mat-icon matPrefix aria-hidden="true">lock</mat-icon>
+        <button
+          mat-icon-button
+          matSuffix
+          type="button"
+          (click)="showPassword.set(!showPassword())"
+          [attr.aria-label]="(showPassword() ? 'auth.hidePassword' : 'auth.showPassword') | translate"
+          [attr.aria-pressed]="showPassword()"
+        >
+          <mat-icon>{{ showPassword() ? 'visibility_off' : 'visibility' }}</mat-icon>
+        </button>
+        @if (form.controls.password.hasError('required')) {
+          <mat-error>{{ 'validation.required' | translate }}</mat-error>
+        }
+      </mat-form-field>
+
+      <button mat-flat-button class="full-width submit" type="submit" [disabled]="loading()">
+        @if (loading()) {
+          <mat-progress-spinner mode="indeterminate" diameter="20" [attr.aria-label]="'common.loading' | translate" />
+        } @else {
+          {{ 'auth.login' | translate }}
+        }
+      </button>
+    </form>
+  </section>
+</main>

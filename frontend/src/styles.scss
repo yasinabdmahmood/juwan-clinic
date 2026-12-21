@@ -1,0 +1,127 @@
+@use '@angular/material' as mat;
+
+// Bootstrap is used only for its grid and spacing/flex utilities.
+// All visual components come from Angular Material.
+// Note: Bootstrap's LTR build makes ms-*/me-*/ps-*/pe-* physical (left/right),
+// so in our own code we use logical CSS (margin-inline-start, etc.) or
+// symmetric utilities (mx-*, px-*, gap-*) so layouts flip correctly in Arabic.
+@import 'bootstrap/scss/functions';
+@import 'bootstrap/scss/variables';
+@import 'bootstrap/scss/variables-dark';
+@import 'bootstrap/scss/maps';
+@import 'bootstrap/scss/mixins';
+@import 'bootstrap/scss/utilities';
+@import 'bootstrap/scss/containers';
+@import 'bootstrap/scss/grid';
+@import 'bootstrap/scss/utilities/api';
+
+// Bootstrap's grid assumes border-box sizing (normally set by its reboot, which we skip).
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+$font-stack: 'Roboto, "Noto Sans Arabic", system-ui, sans-serif';
+
+html {
+  height: 100%;
+  @include mat.theme(
+    (
+      color: (
+        primary: mat.$rose-palette,
+        tertiary: mat.$violet-palette,
+      ),
+      typography: (
+        plain-family: $font-stack,
+        brand-family: $font-stack,
+      ),
+      density: 0,
+    )
+  );
+}
+
+html[lang='ar'] {
+  // Arabic reads better with the Arabic font first.
+  @include mat.theme(
+    (
+      typography: (
+        plain-family: '"Noto Sans Arabic", Roboto, system-ui, sans-serif',
+        brand-family: '"Noto Sans Arabic", Roboto, system-ui, sans-serif',
+      ),
+    )
+  );
+}
+
+body {
+  color-scheme: light;
+  background-color: var(--mat-sys-surface-container-low);
+  color: var(--mat-sys-on-surface);
+  font: var(--mat-sys-body-medium);
+  margin: 0;
+  height: 100%;
+}
+
+// Accessibility: always show a clear focus ring for keyboard users.
+:focus-visible {
+  outline: 3px solid var(--mat-sys-primary);
+  outline-offset: 2px;
+}
+
+.skip-link {
+  position: absolute;
+  inset-inline-start: 8px;
+  top: -48px;
+  z-index: 1000;
+  padding: 8px 16px;
+  border-radius: 8px;
+  background: var(--mat-sys-primary);
+  color: var(--mat-sys-on-primary);
+  text-decoration: none;
+  &:focus {
+    top: 8px;
+  }
+}
+
+.visually-hidden {
+  position: absolute !important;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+.page {
+  padding: 24px;
+  max-width: 1400px;
+  margin-inline: auto;
+}
+
+.page-header {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  flex-wrap: wrap;
+  margin-block-end: 16px;
+  h1 {
+    font: var(--mat-sys-headline-small);
+    margin: 0;
+    flex: 1;
+  }
+}
+
+.surface-card {
+  border: 1px solid var(--mat-sys-outline-variant);
+  background: var(--mat-sys-surface);
+  border-radius: 16px;
+  padding: 16px;
+}
+
+table.mat-mdc-table {
+  width: 100%;
+}
+
+.full-width {
+  width: 100%;
+}

@@ -1,0 +1,108 @@
+{
+  "app": {
+    "name": "عيادة جوان"
+  },
+  "auth": {
+    "login": "تسجيل الدخول",
+    "logout": "تسجيل الخروج",
+    "username": "اسم المستخدم",
+    "password": "كلمة المرور",
+    "subtitle": "سجّل الدخول لإدارة العيادة",
+    "invalid": "اسم المستخدم أو كلمة المرور غير صحيحة.",
+    "serverError": "تعذّر الاتصال بالخادم. حاول مرة أخرى.",
+    "showPassword": "إظهار كلمة المرور",
+    "hidePassword": "إخفاء كلمة المرور"
+  },
+  "common": {
+    "actions": "إجراءات",
+    "actionsFor": "إجراءات لـ {{name}}",
+    "all": "الكل",
+    "cancel": "إلغاء",
+    "close": "إغلاق",
+    "edit": "تعديل",
+    "editItem": "تعديل {{name}}",
+    "error": "حدث خطأ. حاول مرة أخرى.",
+    "loading": "جارٍ التحميل",
+    "noResults": "لا توجد نتائج.",
+    "save": "حفظ",
+    "saved": "تم الحفظ.",
+    "search": "بحث",
+    "skipToContent": "تخطَّ إلى المحتوى الرئيسي"
+  },
+  "dashboard": {
+    "welcome": "أهلاً، {{name}}",
+    "yourRole": "دورك",
+    "yourDepartments": "أقسامك",
+    "allDepartments": "جميع الأقسام",
+    "noDepartments": "لم يُعيَّن لك أي قسم بعد. تواصل مع المدير.",
+    "comingSoon": "المرضى والمواعيد والمخزون والمالية ستُضاف في الخطوات القادمة."
+  },
+  "departments": {
+    "title": "الأقسام",
+    "add": "إضافة قسم",
+    "edit": "تعديل القسم",
+    "nameAr": "الاسم (عربي)",
+    "nameEn": "الاسم (إنجليزي)"
+  },
+  "lang": {
+    "switchLabel": "تغيير اللغة"
+  },
+  "nav": {
+    "label": "القائمة الرئيسية",
+    "toggle": "فتح أو إغلاق القائمة",
+    "dashboard": "لوحة التحكم",
+    "users": "حسابات الموظفين",
+    "departments": "الأقسام"
+  },
+  "paginator": {
+    "perPage": "عدد الصفوف",
+    "next": "الصفحة التالية",
+    "previous": "الصفحة السابقة",
+    "first": "الصفحة الأولى",
+    "last": "الصفحة الأخيرة",
+    "empty": "0 من 0",
+    "range": "{{start}}–{{end}} من {{length}}"
+  },
+  "roles": {
+    "admin": "مدير النظام",
+    "manager": "مدير العيادة",
+    "doctor": "طبيب / أخصائي",
+    "receptionist": "موظف استقبال",
+    "accountant": "محاسب",
+    "inventory": "أمين المخزن"
+  },
+  "user": {
+    "menu": "قائمة الحساب"
+  },
+  "users": {
+    "title": "حسابات الموظفين",
+    "add": "إضافة موظف",
+    "edit": "تعديل بيانات الموظف",
+    "name": "الاسم",
+    "firstName": "الاسم الأول",
+    "lastName": "اسم العائلة",
+    "phone": "الهاتف",
+    "role": "الدور",
+    "departments": "الأقسام",
+    "status": "الحالة",
+    "active": "فعّال",
+    "inactive": "موقوف",
+    "activate": "تفعيل",
+    "deactivate": "إيقاف",
+    "activated": "تم تفعيل الحساب.",
+    "deactivated": "تم إيقاف الحساب.",
+    "created": "تمت إضافة الموظف.",
+    "updated": "تم حفظ التغييرات.",
+    "setPassword": "تعيين كلمة المرور",
+    "setPasswordFor": "تعيين كلمة مرور جديدة لـ {{name}}",
+    "newPassword": "كلمة المرور الجديدة",
+    "passwordHint": "8 أحرف على الأقل، وليست أرقاماً فقط.",
+    "passwordUpdated": "تم تحديث كلمة المرور.",
+    "noDepartments": "لا يوجد",
+    "deptHintLimited": "هذا الدور يرى هذه الأقسام فقط.",
+    "deptHintAll": "هذا الدور يرى جميع الأقسام؛ هذه القائمة للعلم فقط."
+  },
+  "validation": {
+    "required": "هذا الحقل مطلوب."
+  }
+}

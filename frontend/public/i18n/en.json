@@ -1,0 +1,108 @@
+{
+  "app": {
+    "name": "Juwan Clinic"
+  },
+  "auth": {
+    "login": "Sign in",
+    "logout": "Sign out",
+    "username": "Username",
+    "password": "Password",
+    "subtitle": "Sign in to manage the clinic",
+    "invalid": "Wrong username or password.",
+    "serverError": "Can't reach the server. Please try again.",
+    "showPassword": "Show password",
+    "hidePassword": "Hide password"
+  },
+  "common": {
+    "actions": "Actions",
+    "actionsFor": "Actions for {{name}}",
+    "all": "All",
+    "cancel": "Cancel",
+    "close": "Close",
+    "edit": "Edit",
+    "editItem": "Edit {{name}}",
+    "error": "Something went wrong. Please try again.",
+    "loading": "Loading",
+    "noResults": "Nothing found.",
+    "save": "Save",
+    "saved": "Saved.",
+    "search": "Search",
+    "skipToContent": "Skip to main content"
+  },
+  "dashboard": {
+    "welcome": "Welcome, {{name}}",
+    "yourRole": "Your role",
+    "yourDepartments": "Your departments",
+    "allDepartments": "All departments",
+    "noDepartments": "No departments assigned yet. Ask the admin.",
+    "comingSoon": "Patients, appointments, inventory and finance arrive in the next steps."
+  },
+  "departments": {
+    "title": "Departments",
+    "add": "Add department",
+    "edit": "Edit department",
+    "nameAr": "Name (Arabic)",
+    "nameEn": "Name (English)"
+  },
+  "lang": {
+    "switchLabel": "Switch language"
+  },
+  "nav": {
+    "label": "Main menu",
+    "toggle": "Open or close the menu",
+    "dashboard": "Dashboard",
+    "users": "Staff accounts",
+    "departments": "Departments"
+  },
+  "paginator": {
+    "perPage": "Rows per page",
+    "next": "Next page",
+    "previous": "Previous page",
+    "first": "First page",
+    "last": "Last page",
+    "empty": "0 of 0",
+    "range": "{{start}}–{{end}} of {{length}}"
+  },
+  "roles": {
+    "admin": "Admin",
+    "manager": "Manager",
+    "doctor": "Doctor / Practitioner",
+    "receptionist": "Receptionist",
+    "accountant": "Accountant",
+    "inventory": "Inventory keeper"
+  },
+  "user": {
+    "menu": "Account menu"
+  },
+  "users": {
+    "title": "Staff accounts",
+    "add": "Add staff member",
+    "edit": "Edit staff member",
+    "name": "Name",
+    "firstName": "First name",
+    "lastName": "Last name",
+    "phone": "Phone",
+    "role": "Role",
+    "departments": "Departments",
+    "status": "Status",
+    "active": "Active",
+    "inactive": "Inactive",
+    "activate": "Activate",
+    "deactivate": "Deactivate",
+    "activated": "Account activated.",
+    "deactivated": "Account deactivated.",
+    "created": "Staff member added.",
+    "updated": "Changes saved.",
+    "setPassword": "Set password",
+    "setPasswordFor": "Set a new password for {{name}}",
+    "newPassword": "New password",
+    "passwordHint": "At least 8 characters, not only numbers.",
+    "passwordUpdated": "Password updated.",
+    "noDepartments": "None assigned",
+    "deptHintLimited": "This role only sees these departments.",
+    "deptHintAll": "This role sees all departments; this list is informational."
+  },
+  "validation": {
+    "required": "This field is required."
+  }
+}

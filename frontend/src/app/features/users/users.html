@@ -1,0 +1,107 @@
+<div class="page">
+  <div class="page-header">
+    <h1>{{ 'users.title' | translate }}</h1>
+    <button mat-flat-button (click)="openUser()">
+      <mat-icon>person_add</mat-icon>
+      {{ 'users.add' | translate }}
+    </button>
+  </div>
+
+  <div class="surface-card">
+    <div class="filters" role="search">
+      <mat-form-field subscriptSizing="dynamic">
+        <mat-label>{{ 'common.search' | translate }}</mat-label>
+        <mat-icon matPrefix aria-hidden="true">search</mat-icon>
+        <input matInput [ngModel]="search()" (ngModelChange)="onSearch($event)" />
+      </mat-form-field>
+      <mat-form-field subscriptSizing="dynamic">
+        <mat-label>{{ 'users.role' | translate }}</mat-label>
+        <mat-select [ngModel]="role()" (ngModelChange)="onRole($event)">
+          <mat-option value="">{{ 'common.all' | translate }}</mat-option>
+          @for (r of roles; track r) {
+            <mat-option [value]="r">{{ 'roles.' + r | translate }}</mat-option>
+          }
+        </mat-select>
+      </mat-form-field>
+    </div>
+
+    @if (loading()) {
+      <mat-progress-bar mode="indeterminate" [attr.aria-label]="'common.loading' | translate" />
+    }
+
+    <table mat-table [dataSource]="page().results" [attr.aria-label]="'users.title' | translate">
+      <ng-container matColumnDef="name">
+        <th mat-header-cell *matHeaderCellDef>{{ 'users.name' | translate }}</th>
+        <td mat-cell *matCellDef="let u">{{ u.first_name }} {{ u.last_name }}</td>
+      </ng-container>
+      <ng-container matColumnDef="username">
+        <th mat-header-cell *matHeaderCellDef>{{ 'auth.username' | translate }}</th>
+        <td mat-cell *matCellDef="let u"><bdi>{{ u.username }}</bdi></td>
+      </ng-container>
+      <ng-container matColumnDef="role">
+        <th mat-header-cell *matHeaderCellDef>{{ 'users.role' | translate }}</th>
+        <td mat-cell *matCellDef="let u">{{ 'roles.' + u.role | translate }}</td>
+      </ng-container>
+      <ng-container matColumnDef="departments">
+        <th mat-header-cell *matHeaderCellDef>{{ 'users.departments' | translate }}</th>
+        <td mat-cell *matCellDef="let u">
+          @if (u.role === 'doctor' || u.role === 'inventory') {
+            <mat-chip-set [attr.aria-label]="'users.departments' | translate">
+              @for (id of u.department_ids; track id) {
+                <mat-chip>{{ deptById(id) | deptName }}</mat-chip>
+              } @empty {
+                <span class="status-off">{{ 'users.noDepartments' | translate }}</span>
+              }
+            </mat-chip-set>
+          } @else {
+            {{ 'dashboard.allDepartments' | translate }}
+          }
+        </td>
+      </ng-container>
+      <ng-container matColumnDef="status">
+        <th mat-header-cell *matHeaderCellDef>{{ 'users.status' | translate }}</th>
+        <td mat-cell *matCellDef="let u" [class.status-off]="!u.is_active">
+          {{ (u.is_active ? 'users.active' : 'users.inactive') | translate }}
+        </td>
+      </ng-container>
+      <ng-container matColumnDef="actions">
+        <th mat-header-cell *matHeaderCellDef><span class="visually-hidden">{{ 'common.actions' | translate }}</span></th>
+        <td mat-cell *matCellDef="let u">
+          <button
+            mat-icon-button
+            [matMenuTriggerFor]="rowMenu"
+            [attr.aria-label]="('common.actionsFor' | translate: { name: u.username })"
+          >
+            <mat-icon>more_vert</mat-icon>
+          </button>
+          <mat-menu #rowMenu="matMenu">
+            <button mat-menu-item (click)="openUser(u)">
+              <mat-icon>edit</mat-icon><span>{{ 'common.edit' | translate }}</span>
+            </button>
+            <button mat-menu-item (click)="setPassword(u)">
+              <mat-icon>key</mat-icon><span>{{ 'users.setPassword' | translate }}</span>
+            </button>
+            <button mat-menu-item (click)="toggleActive(u)">
+              <mat-icon>{{ u.is_active ? 'block' : 'check_circle' }}</mat-icon>
+              <span>{{ (u.is_active ? 'users.deactivate' : 'users.activate') | translate }}</span>
+            </button>
+          </mat-menu>
+        </td>
+      </ng-container>
+
+      <tr mat-header-row *matHeaderRowDef="columns"></tr>
+      <tr mat-row *matRowDef="let row; columns: columns"></tr>
+      <tr class="mat-row" *matNoDataRow>
+        <td class="empty" [attr.colspan]="columns.length">{{ 'common.noResults' | translate }}</td>
+      </tr>
+    </table>
+
+    <mat-paginator
+      [length]="page().count"
+      [pageIndex]="pageIndex()"
+      [pageSize]="pageSize()"
+      [pageSizeOptions]="[10, 25, 50]"
+      (page)="onPage($event)"
+    />
+  </div>
+</div>
