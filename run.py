@@ -24,16 +24,25 @@ def run(cmd, cwd, shell=False):
     subprocess.run(cmd, cwd=cwd, check=True, shell=shell)
 
 
+def outdated(marker: Path, source: Path) -> bool:
+    """True when `source` changed after the last install recorded by `marker`."""
+    return not marker.exists() or source.stat().st_mtime > marker.stat().st_mtime
+
+
 def setup_backend():
     if not PY.exists():
         run([sys.executable, "-m", "venv", str(VENV)], BACKEND)
+    marker = VENV / ".installed"
+    if outdated(marker, BACKEND / "requirements.txt"):
         run([str(PY), "-m", "pip", "install", "-q", "-r", "requirements.txt"], BACKEND)
+        marker.touch()
     run([str(PY), "manage.py", "migrate", "-v", "0"], BACKEND)
     run([str(PY), "manage.py", "setup_demo"], BACKEND)
 
 
 def setup_frontend():
-    if not (FRONTEND / "node_modules").exists():
+    # Re-install after a `git pull` that added packages.
+    if outdated(FRONTEND / "node_modules" / ".package-lock.json", FRONTEND / "package-lock.json"):
         run("npm install", FRONTEND, shell=True)
 
 
