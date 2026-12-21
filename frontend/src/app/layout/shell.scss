@@ -4,6 +4,8 @@
 
 .sidenav {
   width: 248px;
+  transition: width 200ms ease;
+  overflow-x: hidden;
   background: var(--mat-sys-surface);
   border-inline-end: 1px solid var(--mat-sys-outline-variant);
 }
@@ -71,4 +73,27 @@
 
 main:focus {
   outline: none;
+}
+
+.sidenav.collapsed {
+  width: 72px;
+
+  .brand {
+    justify-content: center;
+    padding-inline: 0;
+  }
+
+  .mat-mdc-list-item {
+    padding-inline: 0;
+  }
+
+  ::ng-deep .mdc-list-item__start {
+    margin-inline: 24px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sidenav {
+    transition: none;
+  }
 }
