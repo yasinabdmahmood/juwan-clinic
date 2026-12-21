@@ -1,0 +1,43 @@
+<div class="page">
+  <div class="page-header">
+    <h1>{{ 'calendar.title' | translate }}</h1>
+    <button mat-flat-button (click)="newAppointment()">
+      <mat-icon>add</mat-icon>
+      {{ 'calendar.new' | translate }}
+    </button>
+  </div>
+
+  <div class="surface-card">
+    <div class="filters">
+      <mat-form-field subscriptSizing="dynamic">
+        <mat-label>{{ 'patients.department' | translate }}</mat-label>
+        <mat-select [ngModel]="department()" (ngModelChange)="department.set($event)">
+          <mat-option [value]="null">{{ 'common.all' | translate }}</mat-option>
+          @for (d of lookups.departments(); track d.id) {
+            <mat-option [value]="d.id">{{ d | deptName }}</mat-option>
+          }
+        </mat-select>
+      </mat-form-field>
+      <mat-form-field subscriptSizing="dynamic">
+        <mat-label>{{ 'patients.practitioner' | translate }}</mat-label>
+        <mat-select [ngModel]="practitioner()" (ngModelChange)="practitioner.set($event)">
+          <mat-option [value]="null">{{ 'calendar.allPractitioners' | translate }}</mat-option>
+          @for (p of practitionerOptions(); track p.id) {
+            <mat-option [value]="p.id">{{ p.name }}</mat-option>
+          }
+        </mat-select>
+      </mat-form-field>
+      <mat-slide-toggle [ngModel]="showCancelled()" (ngModelChange)="showCancelled.set($event)">
+        {{ 'calendar.showCancelled' | translate }}
+      </mat-slide-toggle>
+      <ul class="legend" [attr.aria-label]="'calendar.legend' | translate">
+        <li><span class="dot appt-booked"></span>{{ 'apptStatus.booked' | translate }}</li>
+        <li><span class="dot appt-arrived"></span>{{ 'apptStatus.arrived' | translate }}</li>
+        <li><span class="dot appt-cancelled"></span>{{ 'apptStatus.cancelled' | translate }}</li>
+      </ul>
+    </div>
+    <p class="hint">{{ 'calendar.hint' | translate }}</p>
+
+    <full-calendar [options]="options" />
+  </div>
+</div>

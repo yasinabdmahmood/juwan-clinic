@@ -1,0 +1,61 @@
+h2 {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.status {
+  padding: 2px 10px;
+  border-radius: 999px;
+  font: var(--mat-sys-label-medium);
+}
+.st-booked {
+  background: var(--mat-sys-primary-container);
+  color: var(--mat-sys-on-primary-container);
+}
+.st-arrived {
+  background: #c8e6c9;
+  color: #1b5e20;
+}
+.st-cancelled,
+.st-no_show {
+  background: var(--mat-sys-surface-container-highest);
+  color: var(--mat-sys-on-surface-variant);
+}
+
+.facts {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: 8px 16px;
+  margin: 0;
+  dt {
+    color: var(--mat-sys-on-surface-variant);
+  }
+  dd {
+    margin: 0;
+  }
+}
+
+.checkin {
+  margin-block-start: 20px;
+  padding: 16px;
+  border-radius: 12px;
+  background: var(--mat-sys-surface-container);
+  h3 {
+    font: var(--mat-sys-title-small);
+    margin: 0 0 12px;
+  }
+}
+
+.error {
+  color: var(--mat-sys-error);
+}
+
+.actions {
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+.spacer {
+  flex: 1;
+}

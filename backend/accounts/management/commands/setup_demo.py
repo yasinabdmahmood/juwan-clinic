@@ -45,6 +45,11 @@ class Command(BaseCommand):
         created = create_sample_patients()
         if created:
             self.stdout.write(f"Added {created} sample patients.")
+        from appointments.demo import create_sample_appointments
+
+        created = create_sample_appointments()
+        if created:
+            self.stdout.write(f"Added {created} sample appointments.")
         self.stdout.write(self.style.SUCCESS(
             f"Demo ready. Log in as any of: {', '.join(u[0] for u in USERS)} (password {PASSWORD})"
         ))

@@ -1,6 +1,6 @@
 import { HttpClient, HttpParams } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
-import { Case, Department, Page, Patient, PatientRow, Practitioner, User, Visit } from './models';
+import { Appointment, Case, Department, Page, Patient, PatientRow, Practitioner, User, Visit } from './models';
 
 export type Query = Record<string, string | number | boolean | null | undefined>;
 
@@ -83,5 +83,19 @@ export class ApiService {
   }
   deleteVisit(id: number) {
     return this.http.delete(`/api/visits/${id}/`);
+  }
+
+  // Appointments
+  appointments(query: Query) {
+    return this.http.get<Appointment[]>('/api/appointments/', { params: params(query) });
+  }
+  createAppointment(a: Partial<Appointment>) {
+    return this.http.post<Appointment>('/api/appointments/', a);
+  }
+  updateAppointment(id: number, a: Partial<Appointment>) {
+    return this.http.patch<Appointment>(`/api/appointments/${id}/`, a);
+  }
+  checkIn(id: number, body: { case?: number | null; new_case_title?: string }) {
+    return this.http.post<Appointment>(`/api/appointments/${id}/check-in/`, body);
   }
 }

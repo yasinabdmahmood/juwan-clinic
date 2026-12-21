@@ -23,15 +23,17 @@ export function timeOf(iso: string): string {
   return `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
 }
 
-/** {{ value | appDate }} or {{ value | appDate: 'datetime' }} */
+/** {{ value | appDate }}, {{ value | appDate: 'datetime' }} or {{ value | appDate: 'time' }} (24-hour) */
 @Pipe({ name: 'appDate' })
 export class AppDatePipe implements PipeTransform {
-  transform(value: string | Date | null | undefined, kind: 'date' | 'datetime' = 'date'): string {
+  transform(value: string | Date | null | undefined, kind: 'date' | 'datetime' | 'time' = 'date'): string {
     if (!value) return '—';
     const d = typeof value === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(value) ? new Date(value + 'T00:00') : new Date(value);
     const opts: Intl.DateTimeFormatOptions =
-      kind === 'datetime'
-        ? { year: 'numeric', month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' }
+      kind === 'time'
+        ? { hour: '2-digit', minute: '2-digit', hour12: false }
+        : kind === 'datetime'
+        ? { year: 'numeric', month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit', hour12: false }
         : { year: 'numeric', month: 'short', day: 'numeric' };
     return new Intl.DateTimeFormat(dateLocale(), opts).format(d);
   }

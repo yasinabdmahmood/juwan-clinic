@@ -1,0 +1,97 @@
+<h2 mat-dialog-title>{{ (data.appointment ? 'calendar.edit' : 'calendar.new') | translate }}</h2>
+<form [formGroup]="form" (ngSubmit)="save()" novalidate>
+  <mat-dialog-content>
+    @if (error(); as err) {
+      <p class="error" role="alert">{{ err }}</p>
+    }
+    <div class="row g-2">
+      <mat-form-field class="col-12">
+        <mat-label>{{ 'visits.patient' | translate }}</mat-label>
+        <mat-icon matPrefix aria-hidden="true">person_search</mat-icon>
+        <input
+          matInput
+          [formControl]="patientCtrl"
+          [matAutocomplete]="auto"
+          [placeholder]="'calendar.patientSearch' | translate"
+          required
+          cdkFocusInitial
+        />
+        <mat-autocomplete #auto="matAutocomplete" [displayWith]="displayPatient">
+          @for (p of patientOptions(); track p.id) {
+            <mat-option [value]="p">
+              <bdi>{{ p.full_name }}</bdi>
+              <span class="opt-sub"><bdi>{{ p.file_number }}</bdi> · <bdi>{{ p.phone }}</bdi></span>
+            </mat-option>
+          }
+        </mat-autocomplete>
+        <mat-error>{{ 'calendar.pickPatient' | translate }}</mat-error>
+      </mat-form-field>
+      @if (!data.appointment) {
+        <div class="col-12 new-patient">
+          <button mat-button type="button" (click)="registerPatient()">
+            <mat-icon>person_add</mat-icon>
+            {{ 'calendar.registerPatient' | translate }}
+          </button>
+        </div>
+      }
+
+      <mat-form-field class="col-12 col-sm-6">
+        <mat-label>{{ 'patients.department' | translate }}</mat-label>
+        <mat-select formControlName="department" required>
+          @for (d of lookups.departments(); track d.id) {
+            <mat-option [value]="d.id">{{ d | deptName }}</mat-option>
+          }
+        </mat-select>
+        <mat-error>{{ 'validation.required' | translate }}</mat-error>
+      </mat-form-field>
+      <mat-form-field class="col-12 col-sm-6">
+        <mat-label>{{ 'patients.practitioner' | translate }}</mat-label>
+        <mat-select formControlName="practitioner" required>
+          @for (p of practitioners(); track p.id) {
+            <mat-option [value]="p.id">{{ p.name }}</mat-option>
+          }
+        </mat-select>
+        <mat-error>{{ 'validation.required' | translate }}</mat-error>
+      </mat-form-field>
+
+      <mat-form-field class="col-12 col-sm-5">
+        <mat-label>{{ 'visits.date' | translate }}</mat-label>
+        <input matInput [matDatepicker]="dp" formControlName="date" required />
+        <mat-datepicker-toggle matIconSuffix [for]="dp" />
+        <mat-datepicker #dp />
+      </mat-form-field>
+      <mat-form-field class="col-6 col-sm-3">
+        <mat-label>{{ 'visits.time' | translate }}</mat-label>
+        <input matInput type="time" step="900" formControlName="time" required dir="ltr" />
+      </mat-form-field>
+      <mat-form-field class="col-6 col-sm-4">
+        <mat-label>{{ 'calendar.duration' | translate }}</mat-label>
+        <mat-select formControlName="minutes">
+          @for (m of durations; track m) {
+            <mat-option [value]="m">{{ 'calendar.minutes' | translate: { m } }}</mat-option>
+          }
+        </mat-select>
+      </mat-form-field>
+
+      <mat-form-field class="col-12">
+        <mat-label>{{ 'visits.case' | translate }}</mat-label>
+        <mat-select formControlName="case">
+          <mat-option [value]="null">{{ 'calendar.noCaseYet' | translate }}</mat-option>
+          @for (c of cases(); track c.id) {
+            <mat-option [value]="c.id">{{ c.title }}</mat-option>
+          }
+        </mat-select>
+        <mat-hint>{{ 'calendar.caseHint' | translate }}</mat-hint>
+      </mat-form-field>
+
+      <mat-form-field class="col-12">
+        <mat-label>{{ 'patients.notes' | translate }}</mat-label>
+        <textarea matInput formControlName="notes" rows="2"></textarea>
+      </mat-form-field>
+    </div>
+  </mat-dialog-content>
+  <mat-dialog-actions align="end">
+    <button mat-button type="button" mat-dialog-close>{{ 'common.cancel' | translate }}</button>
+    <button mat-flat-button type="submit" [disabled]="saving()">{{ 'common.save' | translate }}</button>
+  </mat-dialog-actions>
+</form>

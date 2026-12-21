@@ -1,0 +1,95 @@
+<h2 mat-dialog-title>
+  <bdi>{{ a.patient_name }}</bdi>
+  <span class="status" [class]="'status st-' + a.status">{{ 'apptStatus.' + a.status | translate }}</span>
+</h2>
+<mat-dialog-content>
+  @if (error(); as err) {
+    <p class="error" role="alert">{{ err }}</p>
+  }
+  <dl class="facts">
+    <dt>{{ 'visits.date' | translate }}</dt>
+    <dd>{{ a.start | appDate: 'datetime' }} – {{ a.end | appDate: 'time' }}</dd>
+    <dt>{{ 'patients.fileNumber' | translate }}</dt>
+    <dd><bdi>{{ a.patient_file_number }}</bdi></dd>
+    <dt>{{ 'patients.phone' | translate }}</dt>
+    <dd><bdi>{{ a.patient_phone || '—' }}</bdi></dd>
+    <dt>{{ 'patients.department' | translate }}</dt>
+    <dd>{{ lookups.department(a.department) | deptName }}</dd>
+    <dt>{{ 'patients.practitioner' | translate }}</dt>
+    <dd>{{ a.practitioner_name }}</dd>
+    <dt>{{ 'visits.case' | translate }}</dt>
+    <dd><bdi>{{ a.case_title || ('calendar.noCaseYet' | translate) }}</bdi></dd>
+    @if (a.notes) {
+      <dt>{{ 'patients.notes' | translate }}</dt>
+      <dd dir="auto">{{ a.notes }}</dd>
+    }
+  </dl>
+
+  @if (checkingIn()) {
+    <section class="checkin" aria-labelledby="checkin-title">
+      <h3 id="checkin-title">{{ 'calendar.checkInTitle' | translate }}</h3>
+      @if (a.case) {
+        <p>{{ 'calendar.checkInIntoCase' | translate: { title: a.case_title } }}</p>
+      } @else {
+        @if (openCases().length) {
+          <mat-button-toggle-group
+            [ngModel]="caseMode()"
+            (ngModelChange)="caseMode.set($event)"
+            [attr.aria-label]="'visits.case' | translate"
+          >
+            <mat-button-toggle value="existing">{{ 'calendar.existingCase' | translate }}</mat-button-toggle>
+            <mat-button-toggle value="new">{{ 'cases.add' | translate }}</mat-button-toggle>
+          </mat-button-toggle-group>
+        }
+        @if (caseMode() === 'existing' && openCases().length) {
+          <mat-form-field class="full-width mt-3">
+            <mat-label>{{ 'visits.case' | translate }}</mat-label>
+            <mat-select [ngModel]="caseId()" (ngModelChange)="caseId.set($event)">
+              @for (c of openCases(); track c.id) {
+                <mat-option [value]="c.id">{{ c.title }}</mat-option>
+              }
+            </mat-select>
+          </mat-form-field>
+        } @else {
+          <mat-form-field class="full-width mt-3">
+            <mat-label>{{ 'cases.title' | translate }}</mat-label>
+            <input matInput [ngModel]="newCaseTitle()" (ngModelChange)="newCaseTitle.set($event)" required />
+            <mat-hint>{{ 'cases.titleHint' | translate }}</mat-hint>
+          </mat-form-field>
+        }
+      }
+    </section>
+  }
+</mat-dialog-content>
+
+<mat-dialog-actions class="actions">
+  @if (checkingIn()) {
+    <button mat-button (click)="checkingIn.set(false)">{{ 'common.cancel' | translate }}</button>
+    <button mat-flat-button (click)="confirmCheckIn()" [disabled]="busy()">
+      <mat-icon>how_to_reg</mat-icon>
+      {{ 'calendar.confirmCheckIn' | translate }}
+    </button>
+  } @else {
+    <button mat-button (click)="openPatient()">
+      <mat-icon>person</mat-icon>
+      {{ 'calendar.openPatient' | translate }}
+    </button>
+    <span class="spacer"></span>
+    @if (a.status === 'booked') {
+      <button mat-button (click)="setStatus('no_show')" [disabled]="busy()">{{ 'calendar.markNoShow' | translate }}</button>
+      <button mat-button (click)="setStatus('cancelled')" [disabled]="busy()">{{ 'calendar.cancelAppt' | translate }}</button>
+      <button mat-stroked-button [mat-dialog-close]="'edit'">
+        <mat-icon>edit</mat-icon>
+        {{ 'common.edit' | translate }}
+      </button>
+      <button mat-flat-button (click)="checkingIn.set(true)">
+        <mat-icon>how_to_reg</mat-icon>
+        {{ 'calendar.checkIn' | translate }}
+      </button>
+    } @else if (a.status === 'cancelled' || a.status === 'no_show') {
+      <button mat-stroked-button (click)="setStatus('booked')" [disabled]="busy()">
+        {{ 'calendar.restore' | translate }}
+      </button>
+    }
+  }
+</mat-dialog-actions>

@@ -58,7 +58,8 @@
     "users": "Staff accounts",
     "departments": "Departments",
     "patients": "Patients",
-    "visits": "Visits"
+    "visits": "Visits",
+    "calendar": "Appointments"
   },
   "paginator": {
     "perPage": "Rows per page",
@@ -180,5 +181,38 @@
     "case": "Case",
     "found": "{{count}} visits",
     "searchLabel": "Search by patient or case"
+  },
+  "apptStatus": {
+    "booked": "Booked",
+    "arrived": "Arrived",
+    "cancelled": "Cancelled",
+    "no_show": "No-show"
+  },
+  "calendar": {
+    "title": "Appointments",
+    "new": "New appointment",
+    "edit": "Edit appointment",
+    "booked": "Appointment booked.",
+    "moved": "Appointment moved.",
+    "allPractitioners": "All practitioners",
+    "showCancelled": "Show cancelled",
+    "legend": "Colour key",
+    "hint": "Click or drag on an empty slot to book. Drag an appointment to move it, or drag its bottom edge to change its length.",
+    "patientSearch": "Type a name, phone or file no.",
+    "pickPatient": "Pick a patient from the list.",
+    "registerPatient": "New patient? Register them",
+    "duration": "Duration",
+    "minutes": "{{m}} min",
+    "noCaseYet": "No case yet (choose on arrival)",
+    "caseHint": "Optional. Link to an ongoing treatment course.",
+    "checkIn": "Patient arrived",
+    "checkInTitle": "Record the visit",
+    "confirmCheckIn": "Confirm arrival",
+    "checkInIntoCase": "The visit will be added to “{{title}}”.",
+    "existingCase": "Existing case",
+    "openPatient": "Patient file",
+    "markNoShow": "No-show",
+    "cancelAppt": "Cancel appointment",
+    "restore": "Restore booking"
   }
 }

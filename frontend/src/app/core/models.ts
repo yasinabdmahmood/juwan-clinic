@@ -103,3 +103,23 @@ export interface Practitioner {
   name: string;
   department_ids: number[];
 }
+
+export type AppointmentStatus = 'booked' | 'arrived' | 'cancelled' | 'no_show';
+
+export interface Appointment {
+  id: number;
+  patient: number;
+  patient_name: string;
+  patient_file_number: string;
+  patient_phone: string;
+  department: number;
+  practitioner: number;
+  practitioner_name: string;
+  case: number | null;
+  case_title: string;
+  start: string;
+  end: string;
+  status: AppointmentStatus;
+  notes: string;
+  visit: number | null;
+}

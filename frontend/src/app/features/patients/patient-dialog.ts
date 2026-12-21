@@ -25,7 +25,7 @@ import { toIsoDate } from '../../shared/dates';
     TranslatePipe,
   ],
   template: `
-    <h2 mat-dialog-title>{{ (patient ? 'patients.edit' : 'patients.add') | translate }}</h2>
+    <h2 mat-dialog-title>{{ (isEdit ? 'patients.edit' : 'patients.add') | translate }}</h2>
     <form [formGroup]="form" (ngSubmit)="save()" novalidate>
       <mat-dialog-content>
         @if (error(); as err) {
@@ -86,7 +86,9 @@ import { toIsoDate } from '../../shared/dates';
   `,
 })
 export class PatientDialog {
-  protected patient = inject<Patient | null>(MAT_DIALOG_DATA);
+  /** null = new patient; an object without id = new patient with prefilled fields. */
+  protected patient = inject<Partial<Patient> | null>(MAT_DIALOG_DATA);
+  protected isEdit = !!this.patient?.id;
   private ref = inject(MatDialogRef<PatientDialog>);
   private api = inject(ApiService);
   private t = inject(TranslateService);
@@ -113,7 +115,7 @@ export class PatientDialog {
     this.saving.set(true);
     const v = this.form.getRawValue();
     const body: Partial<Patient> = { ...v, birth_date: toIsoDate(v.birth_date) };
-    const req = this.patient ? this.api.updatePatient(this.patient.id, body) : this.api.createPatient(body);
+    const req = this.isEdit ? this.api.updatePatient(this.patient!.id!, body) : this.api.createPatient(body);
     req.subscribe({
       next: (p) => this.ref.close(p),
       error: (e) => {
