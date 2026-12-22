@@ -15,6 +15,8 @@ USERS = [
     ("manager", "Omar", "Hassan", Role.MANAGER, []),
     ("doctor", "Layla", "Kareem", Role.DOCTOR, ["Dermatology", "Laser"]),
     ("doctor2", "Rana", "Jassim", Role.DOCTOR, ["Hair", "Skin care"]),
+    ("doctor3", "Hiba", "Salman", Role.DOCTOR, ["Laser", "Skin care"]),
+    ("doctor4", "Mustafa", "Adel", Role.DOCTOR, ["Dermatology", "Hair"]),
     ("reception", "Noor", "Ali", Role.RECEPTIONIST, []),
     ("accountant", "Ahmed", "Saleh", Role.ACCOUNTANT, []),
     ("inventory", "Zainab", "Mahdi", Role.INVENTORY, ["Skin care"]),
@@ -45,6 +47,11 @@ class Command(BaseCommand):
         created = create_sample_patients()
         if created:
             self.stdout.write(f"Added {created} sample patients.")
+        from appointments.demo import create_sample_appointments
+
+        created = create_sample_appointments()
+        if created:
+            self.stdout.write(f"Added {created} sample appointments.")
         from services.demo import create_catalog
 
         n_items, n_services = create_catalog()
@@ -55,11 +62,6 @@ class Command(BaseCommand):
         n_pay, n_exp = create_sample_finance()
         if n_pay or n_exp:
             self.stdout.write(f"Added {n_pay} sample payments and {n_exp} expenses.")
-        from appointments.demo import create_sample_appointments
-
-        created = create_sample_appointments()
-        if created:
-            self.stdout.write(f"Added {created} sample appointments.")
         self.stdout.write(self.style.SUCCESS(
             f"Demo ready. Log in as any of: {', '.join(u[0] for u in USERS)} (password {PASSWORD})"
         ))

@@ -29,7 +29,7 @@ ITEMS = {
     "laser_tips": ("Laser hand-piece tips", "رؤوس جهاز الليزر", "piece", "Laser", 5, 20, "12", USD, None, "Al-Noor Medical"),
     "prp_kit": ("PRP kit", "عدة البلازما PRP", "piece", "Hair", 4, 20, "25", USD, 150, "Medi Pharma"),
     "minoxidil": ("Minoxidil 5% solution", "محلول المينوكسيديل 5%", "bottle", "Hair", 5, 15, "18000", IQD, 25, "Al-Noor Medical"),
-    "serum": ("Hydrafacial serum", "سيروم الهيدرافيشل", "ml", "Skin care", 100, 1200, "400", IQD, 240, "Skin Pro Iraq"),
+    "serum": ("Hydrafacial serum", "سيروم الهيدرافيشل", "ml", "Skin care", 100, 1200, "400", IQD, 50, "Skin Pro Iraq"),
     "filler": ("Hyaluronic filler 1ml", "فيلر هيالورونيك 1 مل", "syringe", "Skin care", 4, 15, "95", USD, 400, "Medi Pharma"),
     "mask": ("Sheet face mask", "قناع الوجه", "piece", "Skin care", 20, 100, "1500", IQD, 500, "Skin Pro Iraq"),
     "numbing": ("Numbing cream (lidocaine)", "كريم مخدر موضعي", "g", None, 60, 600, "150", IQD, 180, "Medi Pharma"),
@@ -67,9 +67,11 @@ SERVICES = [
 
 # Words in a case title that point to a service (otherwise a random one from the department).
 HINTS = [
-    ("بوتوكس", "Botox injection"), ("حب الشباب", "Acne treatment session"), ("التصبغات", "Pigmentation treatment"),
-    ("إزالة الشعر", "Laser hair removal, full legs"), ("resurfacing", "Laser skin resurfacing"),
-    ("PRP", "PRP hair session"), ("زراعة", "Hair transplant follow-up"), ("Hydrafacial", "Hydrafacial"),
+    ("بوتوكس", "Botox injection"), ("Botox", "Botox injection"), ("حب الشباب", "Acne treatment session"),
+    ("التصبغات", "Pigmentation treatment"), ("تقشير", "Chemical peel"),
+    ("الإبطين", "Laser hair removal, underarms"), ("إزالة الشعر", "Laser hair removal, full legs"),
+    ("resurfacing", "Laser skin resurfacing"), ("PRP", "PRP hair session"), ("زراعة", "Hair transplant follow-up"),
+    ("تساقط", "Hair loss treatment"), ("Hydrafacial", "Hydrafacial"), ("هيدرافيشل", "Hydrafacial"),
     ("تنظيف", "Deep facial cleansing"), ("فيلر", "Lip filler"),
 ]
 
@@ -88,9 +90,17 @@ def create_catalog() -> tuple[int, int]:
         item = Item.objects.create(name_en=en, name_ar=ar, unit=unit, department=depts.get(dept) if dept else None,
                                    low_stock_level=low)
         record_purchase(item=item, quantity=qty, unit_cost=cost, currency=cur, supplier=supplier,
-                        date=today - timedelta(days=95 + rng.randint(0, 5)),
+                        date=today - timedelta(days=100 + rng.randint(0, 5)),
                         expiry_date=today + timedelta(days=exp_days) if exp_days else None, user=keeper)
         items[key] = item
+    by_id = {i.id: ITEMS[k] for k, i in items.items()}
+
+    def restock(item_id, day):
+        """A new delivery, the day before stock would have run out."""
+        _, _, _, _, _, qty, cost, cur, exp_days, supplier = by_id[item_id]
+        record_purchase(item=Item.objects.get(pk=item_id), quantity=qty, unit_cost=cost, currency=cur,
+                        supplier=supplier, date=day - timedelta(days=1), user=keeper,
+                        expiry_date=today + timedelta(days=exp_days) if exp_days else None)
 
     services = {}
     for en, ar, dept, price, cur, minutes, rows in SERVICES:
@@ -111,10 +121,20 @@ def create_catalog() -> tuple[int, int]:
             service = rng.choice(options)
         VisitService.objects.create(visit=visit, service=service, price=service.price, currency=service.currency)
         wanted = {r.item_id: r.quantity for r in service.default_items.all()}
+        for item_id, q in wanted.items():
+            if Item.objects.get(pk=item_id).quantity < q:
+                restock(item_id, timezone.localtime(visit.visit_date).date())
         apply_visit_items(visit, wanted, visit.created_by or keeper)
         Invoice.for_visit(visit).recalculate()
 
+    # A mid-period delivery so the purchases show up in recent reports.
+    record_purchase(item=Item.objects.get(pk=items["botox"].pk), quantity=6, unit_cost="185", currency=USD,
+                    supplier="Medi Pharma", date=today - timedelta(days=40), user=keeper,
+                    expiry_date=today + timedelta(days=200))
     # A couple of corrections so the alerts have something to show.
-    adjust_stock(item=items["prp_kit"], new_quantity=3, note="Stock-take", user=keeper)
-    adjust_stock(item=items["minoxidil"], new_quantity=4, note="2 bottles broken", user=keeper)
+    for key, note in (("prp_kit", "Stock-take"), ("minoxidil", "2 bottles broken"), ("filler", "Stock-take")):
+        item = Item.objects.get(pk=items[key].pk)
+        target = min(item.quantity, item.low_stock_level - 1)
+        if target != item.quantity:
+            adjust_stock(item=item, new_quantity=target, note=note, user=keeper)
     return len(items), len(services)

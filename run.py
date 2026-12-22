@@ -4,6 +4,9 @@ First run: creates the Python environment, installs packages, sets up the
 database with demo logins, and installs the Angular packages. Later runs
 start in seconds. Open http://localhost:4200 when it says it's ready.
 Press Ctrl+C to stop.
+
+    python run.py --reset-demo   wipes the database and rebuilds the demo data
+                                 (use it before showing the app to a customer).
 """
 import os
 import subprocess
@@ -29,6 +32,13 @@ def outdated(marker: Path, source: Path) -> bool:
     return not marker.exists() or source.stat().st_mtime > marker.stat().st_mtime
 
 
+def reset_demo():
+    db = BACKEND / "db.sqlite3"
+    if db.exists():
+        print("\nResetting the demo: deleting the old database (all data in it is lost).")
+        db.unlink()
+
+
 def setup_backend():
     if not PY.exists():
         run([sys.executable, "-m", "venv", str(VENV)], BACKEND)
@@ -49,6 +59,8 @@ def setup_frontend():
 def main():
     if sys.version_info < (3, 12):
         sys.exit("Python 3.12 or newer is needed.")
+    if "--reset-demo" in sys.argv:
+        reset_demo()
     setup_backend()
     setup_frontend()
 
@@ -57,7 +69,7 @@ def main():
         subprocess.Popen("npm start -- --port 4200", cwd=FRONTEND, shell=True),
     ]
     print("\nStarting... open http://localhost:4200 once Angular says it's ready.")
-    print("Logins: admin, manager, doctor, reception, accountant, inventory (password demo1234)")
+    print("Logins: admin, manager, doctor, doctor2, reception, accountant, inventory (password demo1234)")
     try:
         while all(p.poll() is None for p in procs):
             time.sleep(1)

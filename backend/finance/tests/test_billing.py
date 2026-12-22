@@ -137,3 +137,24 @@ class BillingTests(APITestCase):
         self.assertEqual(r.status_code, 400)
         # Not from stock (no purchase linked), so it can still be edited.
         self.assertEqual(self.client.patch(f"/api/expenses/{e.id}/", {"description": "x"}).status_code, 200)
+
+
+class DashboardTests(APITestCase):
+    def test_each_role_sees_only_its_numbers(self):
+        dept = Department.objects.create(name_en="Laser", name_ar="الليزر")
+        roles = {}
+        for role in (Role.DOCTOR, Role.RECEPTIONIST, Role.ACCOUNTANT, Role.INVENTORY):
+            u = User.objects.create_user(username=role, password="x-Strong-pass-1", role=role)
+            u.departments.set([dept])
+            roles[role] = u
+        expect = {
+            Role.DOCTOR: ({"appointments_today", "patients"}, {"billing", "month"}),
+            Role.RECEPTIONIST: ({"appointments_today", "billing"}, {"month"}),
+            Role.ACCOUNTANT: ({"billing", "month", "patients"}, {"appointments_today"}),
+            Role.INVENTORY: ({"stock"}, {"patients", "billing", "month", "appointments_today"}),
+        }
+        for role, (has, hasnt) in expect.items():
+            self.client.force_authenticate(roles[role])
+            data = self.client.get("/api/dashboard/").data
+            self.assertTrue(has <= set(data), (role, data.keys()))
+            self.assertFalse(hasnt & set(data), (role, data.keys()))

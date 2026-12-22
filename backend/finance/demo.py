@@ -13,12 +13,12 @@ from .models import (
 )
 
 # (category code, monthly amount IQD, department name or None, description)
-# Sized to the 10 sample patients; step 6 scales the demo up.
+# Sized to the ~50 demo patients so the clinic shows a modest profit.
 MONTHLY = [
-    ("rent", 400_000, None, "إيجار البناية / Building rent"),
-    ("salaries", 600_000, None, "رواتب الموظفين / Staff salaries"),
-    ("utilities", 120_000, None, "كهرباء ومولدة وإنترنت / Power, generator, internet"),
-    ("marketing", 100_000, None, "إعلانات إنستغرام / Instagram ads"),
+    ("rent", 900_000, None, "إيجار البناية / Building rent"),
+    ("salaries", 1_800_000, None, "رواتب الموظفين / Staff salaries"),
+    ("utilities", 250_000, None, "كهرباء ومولدة وإنترنت / Power, generator, internet"),
+    ("marketing", 200_000, None, "إعلانات إنستغرام / Instagram ads"),
 ]
 ONE_OFF = [
     ("maintenance", 150_000, "Laser", "صيانة جهاز الليزر / Laser machine service"),
@@ -50,6 +50,8 @@ def create_sample_finance() -> tuple[int, int]:
         day = timezone.localtime(inv.visit.visit_date).date()
         recent = (today - day).days < 10
         roll = rng.random()
+        if day == today and roll >= 0.2:
+            roll = 0.9  # most of this morning's patients have paid
         if recent and roll < 0.35:
             continue  # still unpaid
         usd = inv.visit.services_done.filter(currency=Currency.USD).exists() and rng.random() < 0.6
@@ -78,7 +80,7 @@ def create_sample_finance() -> tuple[int, int]:
     cats = {c.code: c for c in ExpenseCategory.objects.exclude(code=None)}
     depts = {d.name_en: d for d in Department.objects.all()}
     n_exp = 0
-    first = (today.replace(day=1) - timedelta(days=40)).replace(day=1)
+    first = (today.replace(day=1) - timedelta(days=70)).replace(day=1)
     month = first
     while month <= today:
         for code, amount, dept, desc in MONTHLY:

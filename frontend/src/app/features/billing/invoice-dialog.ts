@@ -3,7 +3,9 @@ import { toSignal } from '@angular/core/rxjs-interop';
 import { FormsModule, NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { MatButtonModule } from '@angular/material/button';
 import { MatButtonToggleModule } from '@angular/material/button-toggle';
-import { MAT_DIALOG_DATA, MatDialogModule } from '@angular/material/dialog';
+import { MAT_DIALOG_DATA, MatDialog, MatDialogModule } from '@angular/material/dialog';
+import { filter, switchMap, tap } from 'rxjs';
+import { confirm } from '../../shared/confirm-dialog';
 import { MatDividerModule } from '@angular/material/divider';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatIconModule } from '@angular/material/icon';
@@ -57,6 +59,7 @@ export class InvoiceDialog {
   private api = inject(ApiService);
   private t = inject(TranslateService);
   private notify = inject(NotifyService);
+  private dialog = inject(MatDialog);
   protected lookups = inject(LookupsService);
   protected canRemovePayments = inject(AuthService).hasRole(...FINANCE_ROLES);
   protected currencies = CURRENCIES;
@@ -131,8 +134,13 @@ export class InvoiceDialog {
   }
 
   protected removePayment(p: Payment) {
-    this.busy.set(true);
-    this.api.deletePayment(p.id).subscribe({
+    confirm(this.dialog, { title: 'billing.removePayment', message: 'billing.removePaymentMessage', params: { number: p.number } })
+      .pipe(
+        filter(Boolean),
+        tap(() => this.busy.set(true)),
+        switchMap(() => this.api.deletePayment(p.id)),
+      )
+      .subscribe({
       next: () => {
         this.changed = true;
         this.notify.success('billing.paymentRemoved');

@@ -38,11 +38,28 @@
   },
   "dashboard": {
     "welcome": "Welcome, {{name}}",
-    "yourRole": "Your role",
-    "yourDepartments": "Your departments",
     "allDepartments": "All departments",
     "noDepartments": "No departments assigned yet. Ask the admin.",
-    "comingSoon": "Patients, appointments, inventory and finance arrive in the next steps."
+    "book": "Book appointment",
+    "findPatient": "Find a patient",
+    "openBills": "Bills to collect",
+    "atAGlance": "At a glance",
+    "apptsToday": "Appointments today",
+    "visitsToday": "Visits today ({{month}} this month)",
+    "patients": "Patients",
+    "collectedToday": "Collected today",
+    "owed": "Still owed on {{n}} bills",
+    "profitMonth": "Profit this month",
+    "lossMonth": "Loss this month",
+    "profitDetail": "{{in}} in, {{out}} out",
+    "stockAlerts": "Stock alerts: {{low}} low, {{expiring}} expiring",
+    "today": "Today's appointments",
+    "myDay": "My appointments today",
+    "noAppts": "No appointments today.",
+    "stockAttention": "Stock that needs attention",
+    "allStocked": "Nothing is low.",
+    "nothingExpiring": "Nothing expires in the next 60 days.",
+    "goInventory": "Open inventory"
   },
   "departments": {
     "title": "Departments",
@@ -375,7 +392,8 @@
     "paperSize": "Paper size",
     "rate": "Dollar rate",
     "iqdPerUsd": "Dinars per 1 dollar",
-    "rateSaved": "Dollar rate updated. New entries use it; old ones keep theirs."
+    "rateSaved": "Dollar rate updated. New entries use it; old ones keep theirs.",
+    "removePaymentMessage": "Payment {{number}} will be removed and the bill will show the amount as owed again."
   },
   "receipt": {
     "title": "Receipt",
@@ -398,7 +416,9 @@
     "deleted": "Expense deleted.",
     "categories": "Categories",
     "newCategory": "New category",
-    "inUse": "In use"
+    "inUse": "In use",
+    "deleteTitle": "Delete this expense?",
+    "deleteMessage": "It will be removed from the reports. This can't be undone."
   },
   "reports": {
     "title": "Reports",

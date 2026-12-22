@@ -1,0 +1,144 @@
+@if (auth.user(); as user) {
+  <div class="page">
+    <div class="page-header">
+      <div>
+        <h1>{{ 'dashboard.welcome' | translate: { name: user.first_name || user.username } }}</h1>
+        <p class="sub">
+          {{ 'roles.' + user.role | translate }} ·
+          @if (user.sees_all_departments) {
+            {{ 'dashboard.allDepartments' | translate }}
+          } @else {
+            @for (d of user.departments; track d.id; let last = $last) {
+              {{ d | deptName }}@if (!last) { / }
+            } @empty {
+              {{ 'dashboard.noDepartments' | translate }}
+            }
+          }
+          @if (data(); as d) {
+            · {{ d.date | appDate }}
+          }
+        </p>
+      </div>
+      <div class="quick">
+        @if (canBook) {
+          <a mat-flat-button routerLink="/calendar"><mat-icon>event_available</mat-icon>{{ 'dashboard.book' | translate }}</a>
+          <a mat-stroked-button routerLink="/patients"><mat-icon>person_search</mat-icon>{{ 'dashboard.findPatient' | translate }}</a>
+        }
+        @if (canBill) {
+          <a mat-stroked-button routerLink="/billing"><mat-icon>receipt_long</mat-icon>{{ 'dashboard.openBills' | translate }}</a>
+        }
+      </div>
+    </div>
+
+    @if (!data()) {
+      <mat-progress-bar mode="indeterminate" [attr.aria-label]="'common.loading' | translate" />
+    } @else {
+      @let d = data()!;
+      <section class="tiles" [attr.aria-label]="'dashboard.atAGlance' | translate">
+        @if (d.appointments_today) {
+          <a class="tile" routerLink="/calendar">
+            <mat-icon aria-hidden="true">calendar_month</mat-icon>
+            <span class="tile-value">{{ d.appointments_today.length }}</span>
+            <span class="tile-label">{{ 'dashboard.apptsToday' | translate }}</span>
+          </a>
+        }
+        @if (d.patients !== undefined) {
+          <a class="tile" routerLink="/visits">
+            <mat-icon aria-hidden="true">event_note</mat-icon>
+            <span class="tile-value">{{ d.visits_today }}</span>
+            <span class="tile-label">{{ 'dashboard.visitsToday' | translate: { month: d.visits_month } }}</span>
+          </a>
+          <a class="tile" routerLink="/patients">
+            <mat-icon aria-hidden="true">personal_injury</mat-icon>
+            <span class="tile-value">{{ d.patients }}</span>
+            <span class="tile-label">{{ 'dashboard.patients' | translate }}</span>
+          </a>
+        }
+        @if (d.billing; as b) {
+          <a class="tile" routerLink="/billing">
+            <mat-icon aria-hidden="true">payments</mat-icon>
+            <span class="tile-value">{{ b.collected_today | money }}</span>
+            <span class="tile-label">{{ 'dashboard.collectedToday' | translate }}</span>
+          </a>
+          <a class="tile" [class.warn]="b.open_bills > 0" routerLink="/billing">
+            <mat-icon aria-hidden="true">pending_actions</mat-icon>
+            <span class="tile-value">{{ b.outstanding | money }}</span>
+            <span class="tile-label">{{ 'dashboard.owed' | translate: { n: b.open_bills } }}</span>
+          </a>
+        }
+        @if (d.month; as m) {
+          <a class="tile" [class.good]="num(m.profit) >= 0" [class.bad]="num(m.profit) < 0" routerLink="/reports">
+            <mat-icon aria-hidden="true">monitoring</mat-icon>
+            <span class="tile-value">{{ m.profit | money }}</span>
+            <span class="tile-label">
+              {{ (num(m.profit) < 0 ? 'dashboard.lossMonth' : 'dashboard.profitMonth') | translate }}
+              <span class="muted">{{ 'dashboard.profitDetail' | translate: { in: (m.collected | money), out: (m.expenses | money) } }}</span>
+            </span>
+          </a>
+        }
+        <a class="tile" [class.warn]="d.stock.low || d.stock.expiring" routerLink="/inventory">
+          <mat-icon aria-hidden="true">inventory_2</mat-icon>
+          <span class="tile-value">{{ d.stock.low + d.stock.expiring }}</span>
+          <span class="tile-label">{{ 'dashboard.stockAlerts' | translate: { low: d.stock.low, expiring: d.stock.expiring } }}</span>
+        </a>
+      </section>
+
+      @if (d.stock.low_items) {
+        <section class="surface-card mt-3" aria-labelledby="stock-title">
+          <h2 id="stock-title">{{ 'dashboard.stockAttention' | translate }}</h2>
+          <div class="row g-3">
+            <div class="col-12 col-lg-6">
+              <h3>{{ 'inventory.lowStock' | translate }}</h3>
+              <ul class="stock-list">
+                @for (i of d.stock.low_items; track i.id) {
+                  <li>
+                    <span>{{ i | localName }}</span>
+                    <span class="low">{{ i.quantity | qty }} {{ 'units.' + i.unit | translate }}</span>
+                  </li>
+                } @empty {
+                  <li class="muted">{{ 'dashboard.allStocked' | translate }}</li>
+                }
+              </ul>
+            </div>
+            <div class="col-12 col-lg-6">
+              <h3>{{ 'inventory.expiringOnly' | translate }}</h3>
+              <ul class="stock-list">
+                @for (i of d.stock.expiring_items; track i.id) {
+                  <li>
+                    <span>{{ i | localName }}</span>
+                    <span class="soon">{{ i.expiry_date | appDate }}</span>
+                  </li>
+                } @empty {
+                  <li class="muted">{{ 'dashboard.nothingExpiring' | translate }}</li>
+                }
+              </ul>
+            </div>
+          </div>
+          <a mat-stroked-button routerLink="/inventory" class="mt-2">{{ 'dashboard.goInventory' | translate }}</a>
+        </section>
+      }
+
+      @if (d.appointments_today; as appts) {
+        <section class="surface-card mt-3" aria-labelledby="today-title">
+          <h2 id="today-title">{{ (user.role === 'doctor' ? 'dashboard.myDay' : 'dashboard.today') | translate }}</h2>
+          @if (appts.length) {
+            <ul class="agenda">
+              @for (a of appts; track a.id) {
+                <li [class.done]="a.status === 'arrived'">
+                  <span class="time" dir="ltr">{{ a.start | appDate: 'time' }}–{{ a.end | appDate: 'time' }}</span>
+                  <span class="who">
+                    <a [routerLink]="['/patients', a.patient_id]"><bdi>{{ a.patient_name }}</bdi></a>
+                    <span class="muted">{{ lookups.department(a.department) | deptName }} · {{ a.practitioner_name }}</span>
+                  </span>
+                  <span class="appt-status" [class]="'appt-status st-' + a.status">{{ 'apptStatus.' + a.status | translate }}</span>
+                </li>
+              }
+            </ul>
+          } @else {
+            <p class="muted">{{ 'dashboard.noAppts' | translate }}</p>
+          }
+        </section>
+      }
+    }
+  </div>
+}

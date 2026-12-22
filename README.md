@@ -1,31 +1,73 @@
 # Juwan Clinic (prototype)
 
 A beauty clinic management system: staff roles, departments, patients, appointments,
-inventory and finance. This is a **demo prototype**; a professional rebuild follows
-once the customer approves.
+services and inventory, bills, expenses and reports, in Arabic and English. This is a
+**demo prototype**; a professional rebuild follows once the customer approves.
 
 - Backend: Django 6.1 + Django REST Framework, JWT login, SQLite
-- Frontend: Angular 22 + Angular Material (Bootstrap grid/spacing via Sass), Arabic (RTL) and English
+- Frontend: Angular 22 + Angular Material (Bootstrap grid/spacing via Sass), Chart.js, Arabic (RTL) and English
 
 ## Run it
 
-Needs Python 3.12+ and Node.js 22+.
+Needs Python 3.12+ and Node.js 22+. On Windows, if `python --version` shows 3.11, use `py -3.13`.
 
 ```
-python run.py
+python run.py                 # start (first run installs everything)
+python run.py --reset-demo    # wipe the database and rebuild fresh demo data
 ```
 
-Then open http://localhost:4200. Demo logins (password `demo1234`):
-`admin`, `manager`, `doctor`, `reception`, `accountant`, `inventory`.
+Then open http://localhost:4200. Press Ctrl+C to stop.
+
+Run `--reset-demo` shortly before showing the app, so "today" in the demo data
+(today's appointments, this morning's visits and payments) matches the real date.
+
+## Demo logins (password `demo1234`)
+
+| Login | Name | Role | Departments |
+|---|---|---|---|
+| `admin` | Sara Admin | Admin | All |
+| `manager` | Omar Hassan | Manager | All |
+| `doctor` | Layla Kareem | Doctor | Dermatology, Laser |
+| `doctor2` | Rana Jassim | Doctor | Hair, Skin care |
+| `doctor3` | Hiba Salman | Doctor | Laser, Skin care |
+| `doctor4` | Mustafa Adel | Doctor | Dermatology, Hair |
+| `reception` | Noor Ali | Receptionist | All |
+| `accountant` | Ahmed Saleh | Accountant | All |
+| `inventory` | Zainab Mahdi | Inventory keeper | Skin care |
+
+The demo data has 50 patients, about 160 visits over the last three months with services,
+stock used, bills and payments (some still owed), two weeks of appointments around today,
+14 stock items (some low or close to expiry), 14 services and monthly expenses.
 
 ## Who sees what
 
-| Role | Departments |
-|---|---|
-| Admin, Manager, Accountant, Receptionist | All departments |
-| Doctor / Practitioner, Inventory keeper | Only the departments assigned to them |
+| Screen | Admin | Manager | Doctor | Reception | Accountant | Inventory |
+|---|---|---|---|---|---|---|
+| Dashboard | ✓ | ✓ | ✓ (own day) | ✓ | ✓ | ✓ (stock) |
+| Appointments | ✓ | ✓ | ✓ | ✓ | | |
+| Patients, cases, visits | ✓ | ✓ | ✓ (own departments) | ✓ | read only | |
+| Bills and payments | ✓ | ✓ | | ✓ | ✓ | |
+| Expenses, reports | ✓ | ✓ | | | ✓ | |
+| Inventory | ✓ | ✓ | view | view | view | ✓ (own departments) |
+| Services and prices | edit | edit | view | view | view | view |
+| Staff accounts, departments | ✓ | | | | | |
 
-Only the Admin manages staff accounts and departments.
+## Suggested demo walkthrough (about 10 minutes)
+
+1. **Reception** (`reception`, Arabic): the dashboard shows today's appointments and what's owed.
+   Open *Appointments*, book a patient by dragging on an empty slot, then open one of today's bookings
+   and *check in* to turn it into a visit.
+2. **Doctor** (`doctor`, English): the dashboard shows only Layla's day and her departments' patients.
+   Open a patient, add a visit, pick *Botox injection*: the items fill in by themselves. Try a quantity
+   larger than the stock to see the save blocked.
+3. **Reception** again: *Bills & payments*, open the new bill, give a 10% discount, take part of the
+   payment in dollars, then print the receipt (A4 or 80 mm).
+4. **Inventory** (`inventory`): low-stock and expiry alerts; receive a delivery (it is recorded as an expense).
+5. **Accountant** (`accountant`): *Reports* for the last three months, switch department, export to Excel;
+   change the dollar rate.
+6. **Admin** (`admin`): add a staff account, edit a service price and its default items.
+
+Use the language button at the top to switch between Arabic and English at any point.
 
 ## Tests
 
@@ -34,13 +76,16 @@ cd backend
 .venv/bin/python manage.py test        # Windows: .venv\Scripts\python manage.py test
 ```
 
-## Build plan
+Tests cover the risky parts: department access rules, stock deduction and returns,
+money totals and dollar conversion, and what each role can reach.
 
-1. Login, roles, departments, Arabic/English ✅
-2. Patients, cases, visits and search
-3. Appointment calendar
-4. Service catalog and inventory with automatic deduction
-5. Finance, receipts and reports
-6. Demo data and polish
+## Known prototype limits
+
+These are expected to be addressed in the professional rebuild:
+
+- SQLite and the Django development server; single branch; no backups.
+- The browser and the clinic should be in the same time zone (Asia/Baghdad).
+- No audit log, no full-text search, no SMS/WhatsApp reminders, no data import.
+- Accessibility covers the WCAG 2.2 AA basics; a full audit comes later.
 
 See `docs/decisions.md` for the agreed design decisions.

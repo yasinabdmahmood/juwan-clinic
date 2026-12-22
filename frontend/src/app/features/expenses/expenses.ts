@@ -13,7 +13,8 @@ import { MatSelectModule } from '@angular/material/select';
 import { MatTableModule } from '@angular/material/table';
 import { MatTooltipModule } from '@angular/material/tooltip';
 import { TranslatePipe } from '@ngx-translate/core';
-import { catchError, combineLatest, debounceTime, of, switchMap, tap } from 'rxjs';
+import { catchError, combineLatest, debounceTime, filter, of, switchMap, tap } from 'rxjs';
+import { confirm } from '../../shared/confirm-dialog';
 import { ApiService } from '../../core/api.service';
 import { AuthService } from '../../core/auth.service';
 import { LookupsService } from '../../core/lookups.service';
@@ -245,7 +246,9 @@ export class Expenses {
   }
 
   protected remove(e: Expense) {
-    this.api.deleteExpense(e.id).subscribe({
+    confirm(this.dialog, { title: 'expenses.deleteTitle', message: 'expenses.deleteMessage' })
+      .pipe(filter(Boolean), switchMap(() => this.api.deleteExpense(e.id)))
+      .subscribe({
       next: () => {
         this.notify.success('expenses.deleted');
         this.reload.update((n) => n + 1);

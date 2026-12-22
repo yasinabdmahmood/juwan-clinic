@@ -139,7 +139,8 @@ export class Calendar {
     const showWho = !this.practitioner();
     return {
       id: String(a.id),
-      title: showWho ? `${a.patient_name} · ${a.practitioner_name}` : a.patient_name,
+      // Short slots only fit one line: patient, then the doctor's first name.
+      title: showWho ? `${a.patient_name} · ${a.practitioner_name.split(" ")[0]}` : a.patient_name,
       start: a.start,
       end: a.end,
       classNames: [STATUS_CLASS[a.status]],
