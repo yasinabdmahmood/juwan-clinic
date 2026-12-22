@@ -45,6 +45,11 @@ class Command(BaseCommand):
         created = create_sample_patients()
         if created:
             self.stdout.write(f"Added {created} sample patients.")
+        from services.demo import create_catalog
+
+        n_items, n_services = create_catalog()
+        if n_items:
+            self.stdout.write(f"Added {n_items} stock items and {n_services} services.")
         from appointments.demo import create_sample_appointments
 
         created = create_sample_appointments()

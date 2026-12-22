@@ -26,7 +26,7 @@ export function errorText(err: unknown, fallback: string): string {
     const parts: string[] = [];
     for (const [field, msg] of Object.entries(err.error)) {
       const text = Array.isArray(msg) ? msg.join(' ') : String(msg);
-      parts.push(field === 'detail' || field === 'non_field_errors' ? text : `${field}: ${text}`);
+      parts.push(['detail', 'non_field_errors', 'items', 'services'].includes(field) ? text : `${field}: ${text}`);
     }
     if (parts.length) return parts.join(' • ');
   }

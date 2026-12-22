@@ -1,0 +1,158 @@
+<div class="page">
+  <div class="page-header">
+    <h1>{{ 'inventory.title' | translate }}</h1>
+    @if (canManage) {
+      <button mat-flat-button (click)="addItem()">
+        <mat-icon>add</mat-icon>
+        {{ 'inventory.add' | translate }}
+      </button>
+    }
+  </div>
+
+  @if (alerts(); as a) {
+    @if (a.low_count || a.expiring_count) {
+      <div class="alerts" role="status">
+        @if (a.low_count) {
+          <button class="alert alert-low" (click)="set(show, 'low')">
+            <mat-icon aria-hidden="true">production_quantity_limits</mat-icon>
+            {{ 'inventory.lowAlert' | translate: { count: a.low_count } }}
+          </button>
+        }
+        @if (a.expiring_count) {
+          <button class="alert alert-expiry" (click)="set(show, 'expiring')">
+            <mat-icon aria-hidden="true">event_busy</mat-icon>
+            {{ 'inventory.expiryAlert' | translate: { count: a.expiring_count, expired: a.expired_count } }}
+          </button>
+        }
+      </div>
+    }
+  }
+
+  <div class="surface-card">
+    <div class="row g-2 align-items-center" role="search">
+      <mat-form-field class="col-12 col-md-5" subscriptSizing="dynamic">
+        <mat-label>{{ 'inventory.search' | translate }}</mat-label>
+        <mat-icon matPrefix aria-hidden="true">search</mat-icon>
+        <input matInput [ngModel]="search()" (ngModelChange)="set(search, $event)" />
+      </mat-form-field>
+      <mat-form-field class="col-12 col-md-3" subscriptSizing="dynamic">
+        <mat-label>{{ 'patients.department' | translate }}</mat-label>
+        <mat-select [ngModel]="department()" (ngModelChange)="set(department, $event)">
+          <mat-option [value]="null">{{ 'common.all' | translate }}</mat-option>
+          @for (d of lookups.departments(); track d.id) {
+            <mat-option [value]="d.id">{{ d | deptName }}</mat-option>
+          }
+        </mat-select>
+      </mat-form-field>
+      <div class="col-12 col-md-4">
+        <mat-chip-listbox
+          [value]="show()"
+          (change)="set(show, $event.value ?? 'all')"
+          [attr.aria-label]="'inventory.showLabel' | translate"
+        >
+          <mat-chip-option value="all">{{ 'common.all' | translate }}</mat-chip-option>
+          <mat-chip-option value="low">{{ 'inventory.lowOnly' | translate }}</mat-chip-option>
+          <mat-chip-option value="expiring">{{ 'inventory.expiringOnly' | translate }}</mat-chip-option>
+          <mat-chip-option value="inactive">{{ 'inventory.inactiveOnly' | translate }}</mat-chip-option>
+        </mat-chip-listbox>
+      </div>
+    </div>
+
+    @if (loading()) {
+      <mat-progress-bar mode="indeterminate" [attr.aria-label]="'common.loading' | translate" />
+    }
+
+    <table mat-table [dataSource]="page().results" class="mt-2" [attr.aria-label]="'inventory.title' | translate">
+      <ng-container matColumnDef="name">
+        <th mat-header-cell *matHeaderCellDef>{{ 'inventory.item' | translate }}</th>
+        <td mat-cell *matCellDef="let i">
+          <div class="name">{{ i | localName }}</div>
+        </td>
+      </ng-container>
+      <ng-container matColumnDef="department">
+        <th mat-header-cell *matHeaderCellDef>{{ 'patients.department' | translate }}</th>
+        <td mat-cell *matCellDef="let i">
+          {{ i.department ? (lookups.department(i.department) | deptName) : ('inventory.shared' | translate) }}
+        </td>
+      </ng-container>
+      <ng-container matColumnDef="quantity">
+        <th mat-header-cell *matHeaderCellDef>{{ 'inventory.inStock' | translate }}</th>
+        <td mat-cell *matCellDef="let i">
+          <span class="qty" [class.low]="i.is_low">
+            @if (i.is_low) {
+              <mat-icon aria-hidden="true" class="small-icon">warning</mat-icon>
+            }
+            {{ i.quantity | qty }} {{ 'units.' + i.unit | translate }}
+          </span>
+          @if (i.is_low) {
+            <span class="visually-hidden">{{ 'inventory.lowStock' | translate }}</span>
+          }
+          <div class="muted">{{ 'inventory.alertAt' | translate: { level: (i.low_stock_level | qty) } }}</div>
+        </td>
+      </ng-container>
+      <ng-container matColumnDef="expiry">
+        <th mat-header-cell *matHeaderCellDef>{{ 'inventory.expiry' | translate }}</th>
+        <td mat-cell *matCellDef="let i">
+          @switch (expiryState(i)) {
+            @case ('expired') {
+              <span class="exp expired">{{ i.expiry_date | appDate }} · {{ 'inventory.expired' | translate }}</span>
+            }
+            @case ('soon') {
+              <span class="exp soon">{{ i.expiry_date | appDate }} · {{ 'inventory.expiresSoon' | translate }}</span>
+            }
+            @default {
+              {{ i.expiry_date | appDate }}
+            }
+          }
+        </td>
+      </ng-container>
+      <ng-container matColumnDef="cost">
+        <th mat-header-cell *matHeaderCellDef>{{ 'inventory.unitCost' | translate }}</th>
+        <td mat-cell *matCellDef="let i">{{ i.cost_price | money: i.cost_currency }}</td>
+      </ng-container>
+      <ng-container matColumnDef="actions">
+        <th mat-header-cell *matHeaderCellDef>
+          <span class="visually-hidden">{{ 'common.actions' | translate }}</span>
+        </th>
+        <td mat-cell *matCellDef="let i" class="actions-cell">
+          @if (canManage) {
+            <button mat-stroked-button (click)="receive(i)">
+              <mat-icon>add_shopping_cart</mat-icon>
+              {{ 'inventory.receive' | translate }}
+            </button>
+          }
+          <button mat-icon-button [matMenuTriggerFor]="menu" [attr.aria-label]="'common.actionsFor' | translate: { name: (i | localName) }">
+            <mat-icon>more_vert</mat-icon>
+          </button>
+          <mat-menu #menu="matMenu">
+            <button mat-menu-item (click)="history(i)">
+              <mat-icon>history</mat-icon><span>{{ 'inventory.history' | translate }}</span>
+            </button>
+            @if (canManage) {
+              <button mat-menu-item (click)="adjust(i)">
+                <mat-icon>rule</mat-icon><span>{{ 'inventory.adjust' | translate }}</span>
+              </button>
+              <button mat-menu-item (click)="editItem(i)">
+                <mat-icon>edit</mat-icon><span>{{ 'common.edit' | translate }}</span>
+              </button>
+            }
+          </mat-menu>
+        </td>
+      </ng-container>
+
+      <tr mat-header-row *matHeaderRowDef="columns"></tr>
+      <tr mat-row *matRowDef="let row; columns: columns"></tr>
+      <tr class="mat-row" *matNoDataRow>
+        <td class="empty" [attr.colspan]="columns.length">{{ 'common.noResults' | translate }}</td>
+      </tr>
+    </table>
+
+    <mat-paginator
+      [length]="page().count"
+      [pageIndex]="pageIndex()"
+      [pageSize]="pageSize()"
+      [pageSizeOptions]="[10, 25, 50]"
+      (page)="onPage($event)"
+    />
+  </div>
+</div>

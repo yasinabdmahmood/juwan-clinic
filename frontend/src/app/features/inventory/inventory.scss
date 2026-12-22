@@ -1,0 +1,79 @@
+.alerts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-block-end: 16px;
+}
+
+.alert {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 16px;
+  border: none;
+  border-radius: 12px;
+  font: var(--mat-sys-label-large);
+  cursor: pointer;
+}
+
+.alert-low {
+  background: var(--mat-sys-error-container);
+  color: var(--mat-sys-on-error-container);
+}
+
+.alert-expiry {
+  background: #fff3e0;
+  color: #8a4b00;
+}
+
+.name {
+  font-weight: 500;
+}
+
+.muted {
+  color: var(--mat-sys-on-surface-variant);
+  font: var(--mat-sys-body-small);
+}
+
+.qty {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-weight: 500;
+}
+
+.qty.low {
+  color: var(--mat-sys-error);
+}
+
+.small-icon {
+  font-size: 18px;
+  width: 18px;
+  height: 18px;
+}
+
+.exp {
+  padding: 2px 8px;
+  border-radius: 8px;
+}
+
+.exp.expired {
+  background: var(--mat-sys-error-container);
+  color: var(--mat-sys-on-error-container);
+}
+
+.exp.soon {
+  background: #fff3e0;
+  color: #8a4b00;
+}
+
+.actions-cell {
+  white-space: nowrap;
+  text-align: end;
+}
+
+.empty {
+  padding: 32px;
+  text-align: center;
+  color: var(--mat-sys-on-surface-variant);
+}

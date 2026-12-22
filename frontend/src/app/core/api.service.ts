@@ -1,6 +1,6 @@
 import { HttpClient, HttpParams } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
-import { Appointment, Case, Department, Page, Patient, PatientRow, Practitioner, User, Visit } from './models';
+import { Appointment, Case, InventoryAlerts, Item, Service, StockMovement, Department, Page, Patient, PatientRow, Practitioner, User, Visit } from './models';
 
 export type Query = Record<string, string | number | boolean | null | undefined>;
 
@@ -97,5 +97,50 @@ export class ApiService {
   }
   checkIn(id: number, body: { case?: number | null; new_case_title?: string }) {
     return this.http.post<Appointment>(`/api/appointments/${id}/check-in/`, body);
+  }
+
+  // Inventory
+  items(query: Query) {
+    return this.http.get<Page<Item>>('/api/items/', { params: params(query) });
+  }
+  createItem(i: Partial<Item> & { opening_quantity?: string; opening_unit_cost?: string; opening_currency?: string }) {
+    return this.http.post<Item>('/api/items/', i);
+  }
+  updateItem(id: number, i: Partial<Item>) {
+    return this.http.patch<Item>(`/api/items/${id}/`, i);
+  }
+  units() {
+    return this.http.get<{ value: string; label: string }[]>('/api/items/units/');
+  }
+  inventoryAlerts() {
+    return this.http.get<InventoryAlerts>('/api/items/alerts/');
+  }
+  purchase(itemId: number, body: { quantity: string; unit_cost: string; currency: string; date: string; supplier?: string; expiry_date?: string | null }) {
+    return this.http.post(`/api/items/${itemId}/purchase/`, body);
+  }
+  adjustStock(itemId: number, body: { new_quantity: string; note: string }) {
+    return this.http.post(`/api/items/${itemId}/adjust/`, body);
+  }
+  movements(itemId: number) {
+    return this.http.get<StockMovement[]>(`/api/items/${itemId}/movements/`);
+  }
+
+  // Services
+  services(query: Query = {}) {
+    return this.http.get<Service[]>('/api/services/', { params: params(query) });
+  }
+  createService(s: Partial<Service>) {
+    return this.http.post<Service>('/api/services/', s);
+  }
+  updateService(id: number, s: Partial<Service>) {
+    return this.http.patch<Service>(`/api/services/${id}/`, s);
+  }
+
+  // Exchange rate
+  exchangeRate() {
+    return this.http.get<{ iqd_per_usd: string; effective_from: string | null; can_edit: boolean }>('/api/exchange-rate/');
+  }
+  setExchangeRate(iqd_per_usd: string) {
+    return this.http.post<{ iqd_per_usd: string; effective_from: string | null; can_edit: boolean }>('/api/exchange-rate/', { iqd_per_usd });
   }
 }

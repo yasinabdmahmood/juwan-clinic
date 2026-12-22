@@ -1,5 +1,8 @@
 export type Role = 'admin' | 'manager' | 'doctor' | 'receptionist' | 'accountant' | 'inventory';
 
+export const INVENTORY_MANAGERS: Role[] = ['admin', 'manager', 'inventory'];
+export const PRICE_EDITORS: Role[] = ['admin', 'manager'];
+
 export const ROLES: Role[] = ['admin', 'manager', 'doctor', 'receptionist', 'accountant', 'inventory'];
 
 /** Mirrors the backend: who can open patient records, and who can change them. */
@@ -96,6 +99,11 @@ export interface Visit {
   patient_file_number: string;
   case_title: string;
   department: number;
+  services_done: VisitServiceRow[];
+  items_used: VisitItemRow[];
+  // Write-only, when saving a visit:
+  services?: { service: number; quantity: number }[];
+  items?: { item: number; quantity: string | number }[];
 }
 
 export interface Practitioner {
@@ -122,4 +130,81 @@ export interface Appointment {
   status: AppointmentStatus;
   notes: string;
   visit: number | null;
+}
+
+export type Currency = 'IQD' | 'USD';
+export const CURRENCIES: Currency[] = ['IQD', 'USD'];
+
+export interface Item {
+  id: number;
+  name_en: string;
+  name_ar: string;
+  unit: string;
+  department: number | null;
+  quantity: string;
+  low_stock_level: string;
+  expiry_date: string | null;
+  cost_price: string;
+  cost_currency: Currency;
+  is_active: boolean;
+  is_low: boolean;
+}
+
+export interface StockMovement {
+  id: number;
+  kind: 'purchase' | 'visit' | 'return' | 'adjustment';
+  change: string;
+  balance_after: string;
+  note: string;
+  visit: number | null;
+  patient_id: number | null;
+  patient_name: string;
+  purchase: number | null;
+  created_at: string;
+  by: string;
+}
+
+export interface InventoryAlerts {
+  low_count: number;
+  expiring_count: number;
+  expired_count: number;
+  low: Item[];
+  expiring: Item[];
+}
+
+export interface ServiceItemRow {
+  item: number;
+  name_en?: string;
+  name_ar?: string;
+  unit?: string;
+  quantity: string | number;
+}
+
+export interface Service {
+  id: number;
+  name_en: string;
+  name_ar: string;
+  department: number;
+  price: string;
+  currency: Currency;
+  duration_minutes: number;
+  is_active: boolean;
+  default_items: ServiceItemRow[];
+}
+
+export interface VisitServiceRow {
+  service: number;
+  name_en: string;
+  name_ar: string;
+  quantity: number;
+  price: string;
+  currency: Currency;
+}
+
+export interface VisitItemRow {
+  item: number;
+  name_en: string;
+  name_ar: string;
+  unit: string;
+  quantity: string;
 }

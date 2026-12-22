@@ -129,6 +129,22 @@
                       </button>
                     }
                   </div>
+                  @if (v.services_done.length || v.items_used.length) {
+                    <div class="visit-tags">
+                      @for (s of v.services_done; track s.service) {
+                        <span class="tag tag-service">
+                          <mat-icon aria-hidden="true">spa</mat-icon>
+                          {{ s | localName }}@if (s.quantity > 1) { × {{ s.quantity }} } · {{ s.price | money: s.currency }}
+                        </span>
+                      }
+                      @for (i of v.items_used; track i.item) {
+                        <span class="tag">
+                          <mat-icon aria-hidden="true">inventory_2</mat-icon>
+                          {{ i | localName }} × {{ i.quantity | qty }} {{ 'units.' + i.unit | translate }}
+                        </span>
+                      }
+                    </div>
+                  }
                   <p class="pre" dir="auto">{{ v.notes || ('visits.noNotes' | translate) }}</p>
                 </li>
               } @empty {

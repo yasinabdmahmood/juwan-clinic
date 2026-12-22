@@ -15,6 +15,7 @@ import { LookupsService } from '../../core/lookups.service';
 import { CLINICAL_WRITE, Case, Patient, Visit } from '../../core/models';
 import { NotifyService } from '../../core/notify.service';
 import { AppDatePipe } from '../../shared/dates';
+import { LocalNamePipe, MoneyPipe, QtyPipe } from '../../shared/money';
 import { DeptNamePipe } from '../../shared/dept-name.pipe';
 import { CaseDialog } from './case-dialog';
 import { PatientDialog } from './patient-dialog';
@@ -39,6 +40,9 @@ interface Data {
     TranslatePipe,
     DeptNamePipe,
     AppDatePipe,
+    LocalNamePipe,
+    MoneyPipe,
+    QtyPipe,
   ],
   templateUrl: './patient-detail.html',
   styleUrl: './patient-detail.scss',
@@ -103,14 +107,14 @@ export class PatientDetail {
 
   protected addVisit(c: Case) {
     this.dialog
-      .open(VisitDialog, { data: { case: c }, width: '560px', maxWidth: '95vw' })
+      .open(VisitDialog, { data: { case: c }, width: '720px', maxWidth: '95vw' })
       .afterClosed()
       .subscribe((saved) => this.afterSave(saved, 'visits.created'));
   }
 
   protected editVisit(c: Case, v: Visit) {
     this.dialog
-      .open(VisitDialog, { data: { case: c, visit: v }, width: '560px', maxWidth: '95vw' })
+      .open(VisitDialog, { data: { case: c, visit: v }, width: '720px', maxWidth: '95vw' })
       .afterClosed()
       .subscribe((saved) => this.afterSave(saved, 'common.saved'));
   }

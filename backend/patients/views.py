@@ -1,3 +1,4 @@
+from django.db import transaction
 from django.db.models import Count, Max, Q
 from rest_framework import viewsets
 
@@ -90,7 +91,8 @@ class VisitViewSet(viewsets.ModelViewSet):
     filter_backends = []
 
     def get_queryset(self):
-        qs = visible_visits(self.request.user).select_related("case__patient", "practitioner")
+        qs = visible_visits(self.request.user).select_related("case__patient", "practitioner").prefetch_related(
+            "services_done__service", "items_used__item")
         p = lambda n: _param(self.request, n)  # noqa: E731
         if p("case"):
             qs = qs.filter(case=p("case"))
@@ -114,3 +116,11 @@ class VisitViewSet(viewsets.ModelViewSet):
         if not serializer.validated_data.get("practitioner") and user.role == "doctor":
             extra["practitioner"] = user
         serializer.save(**extra)
+
+    @transaction.atomic
+    def perform_destroy(self, instance):
+        from inventory.stock import apply_visit_items
+
+        # Give the visit's items back to stock before deleting it.
+        apply_visit_items(instance, {}, self.request.user)
+        instance.delete()

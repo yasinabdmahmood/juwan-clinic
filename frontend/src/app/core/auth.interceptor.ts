@@ -2,9 +2,15 @@ import { HttpErrorResponse, HttpInterceptorFn, HttpRequest } from '@angular/comm
 import { inject } from '@angular/core';
 import { catchError, switchMap, throwError } from 'rxjs';
 import { AuthService } from './auth.service';
+import { storedLanguage } from './language.service';
 
+// Accept-Language lets the server word its error messages in the UI language.
 const withToken = (req: HttpRequest<unknown>, token: string | null) =>
-  token ? req.clone({ setHeaders: { Authorization: `Bearer ${token}` } }) : req;
+  req.clone({
+    setHeaders: token
+      ? { Authorization: `Bearer ${token}`, 'Accept-Language': storedLanguage() }
+      : { 'Accept-Language': storedLanguage() },
+  });
 
 const isAuthCall = (url: string) => url.includes('/api/auth/token/') || url.includes('/api/auth/refresh/');
 
