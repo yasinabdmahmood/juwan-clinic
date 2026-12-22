@@ -11,7 +11,8 @@
     "invalid": "Wrong username or password.",
     "serverError": "Can't reach the server. Please try again.",
     "showPassword": "Show password",
-    "hidePassword": "Hide password"
+    "hidePassword": "Hide password",
+    "guideLink": "New here? Read the user guide"
   },
   "common": {
     "actions": "Actions",
@@ -84,7 +85,8 @@
     "services": "Services & prices",
     "billing": "Bills & payments",
     "expenses": "Expenses",
-    "reports": "Reports"
+    "reports": "Reports",
+    "help": "Help"
   },
   "paginator": {
     "perPage": "Rows per page",
@@ -461,5 +463,25 @@
     "noneOwed": "Nobody owes anything.",
     "stockUsed": "Most costly items used",
     "cost": "Cost"
+  },
+  "help": {
+    "title": "User guide",
+    "subtitle": "Everything you need to work with the clinic system, for every role. Read it in your first days, and come back whenever you are unsure.",
+    "search": "Search the guide",
+    "clearSearch": "Clear search",
+    "showFor": "Show sections for",
+    "allRoles": "All roles",
+    "yourRole": "yours",
+    "contents": "Contents",
+    "for": "For:",
+    "everyone": "Everyone",
+    "tip": "Tip:",
+    "important": "Important:",
+    "print": "Print",
+    "backToApp": "Back to the app",
+    "noResults": "No section matches your search.",
+    "showAll": "Show the whole guide",
+    "count": "{{n}} sections shown",
+    "footer": "Still stuck? Ask the clinic admin."
   }
 }

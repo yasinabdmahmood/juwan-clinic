@@ -19,4 +19,5 @@ export const NAV_ITEMS: NavItem[] = [
   { path: '/services', icon: 'spa', label: 'nav.services' },
   { path: '/users', icon: 'group', label: 'nav.users', roles: ['admin'] },
   { path: '/departments', icon: 'apartment', label: 'nav.departments', roles: ['admin'] },
+  { path: '/help', icon: 'help', label: 'nav.help' },
 ];

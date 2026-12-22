@@ -52,6 +52,12 @@ stock used, bills and payments (some still owed), two weeks of appointments arou
 | Services and prices | edit | edit | view | view | view | view |
 | Staff accounts, departments | ✓ | | | | | |
 
+## User guide
+
+The app has a built-in user guide at <http://localhost:4200/help>, in Arabic and English. It opens without signing in (there is a link on the sign-in page) and from **Help** in the app menu. It covers every screen and role, with a quick "your day" guide per role, a role filter, search, FAQ and glossary, and it prints cleanly.
+
+The text lives in `frontend/src/app/features/help/help-content.ts`. When a screen changes, update its section there in both languages.
+
 ## Suggested demo walkthrough (about 10 minutes)
 
 1. **Reception** (`reception`, Arabic): the dashboard shows today's appointments and what's owed.

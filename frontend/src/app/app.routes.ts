@@ -10,6 +10,11 @@ export const routes: Routes = [
     loadComponent: () => import('./features/login/login').then((m) => m.Login),
   },
   {
+    // User guide: open to everyone, signed in or not.
+    path: 'help',
+    loadComponent: () => import('./features/help/help').then((m) => m.Help),
+  },
+  {
     // Printable receipt, outside the app layout.
     path: 'receipt/:id',
     canActivate: [authGuard, roleGuard],

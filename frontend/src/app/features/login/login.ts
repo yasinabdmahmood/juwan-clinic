@@ -6,7 +6,7 @@ import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatIconModule } from '@angular/material/icon';
 import { MatInputModule } from '@angular/material/input';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
-import { Router } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
 import { AuthService } from '../../core/auth.service';
 import { LanguageService } from '../../core/language.service';
@@ -21,6 +21,7 @@ import { LanguageService } from '../../core/language.service';
     MatIconModule,
     MatProgressSpinnerModule,
     TranslatePipe,
+    RouterLink,
   ],
   templateUrl: './login.html',
   styleUrl: './login.scss',

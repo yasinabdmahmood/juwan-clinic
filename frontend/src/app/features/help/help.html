@@ -1,0 +1,162 @@
+<header class="help-top">
+  <a class="brand" [routerLink]="auth.isLoggedIn() ? '/' : '/login'">
+    <mat-icon aria-hidden="true">spa</mat-icon>
+    <span>{{ 'app.name' | translate }}</span>
+  </a>
+  <span class="spacer"></span>
+  <button mat-button type="button" class="no-print" (click)="print()">
+    <mat-icon>print</mat-icon>
+    {{ 'help.print' | translate }}
+  </button>
+  <button
+    mat-stroked-button
+    type="button"
+    class="no-print"
+    (click)="lang.toggle()"
+    [attr.lang]="lang.current === 'ar' ? 'en' : 'ar'"
+    [attr.aria-label]="'lang.switchLabel' | translate"
+  >
+    <mat-icon>translate</mat-icon>
+    {{ lang.current === 'ar' ? 'English' : 'العربية' }}
+  </button>
+  @if (auth.isLoggedIn()) {
+    <a mat-flat-button class="no-print" routerLink="/">
+      <mat-icon>arrow_back</mat-icon>
+      {{ 'help.backToApp' | translate }}
+    </a>
+  } @else {
+    <a mat-flat-button class="no-print" routerLink="/login">
+      <mat-icon>login</mat-icon>
+      {{ 'auth.login' | translate }}
+    </a>
+  }
+</header>
+
+<div class="help-hero">
+  <h1>{{ 'help.title' | translate }}</h1>
+  <p>{{ 'help.subtitle' | translate }}</p>
+
+  <div class="tools no-print">
+    <mat-form-field class="search" subscriptSizing="dynamic">
+      <mat-label>{{ 'help.search' | translate }}</mat-label>
+      <mat-icon matPrefix aria-hidden="true">search</mat-icon>
+      <input matInput type="search" [ngModel]="query()" (ngModelChange)="query.set($event)" />
+      @if (query()) {
+        <button mat-icon-button matSuffix type="button" (click)="query.set('')" [attr.aria-label]="'help.clearSearch' | translate">
+          <mat-icon>close</mat-icon>
+        </button>
+      }
+    </mat-form-field>
+
+    <div class="role-filter" role="group" [attr.aria-label]="'help.showFor' | translate">
+      <span class="label">{{ 'help.showFor' | translate }}</span>
+      <mat-chip-listbox
+        [value]="role()"
+        (change)="role.set($event.value ?? 'all')"
+        [attr.aria-label]="'help.showFor' | translate"
+      >
+        <mat-chip-option value="all">{{ 'help.allRoles' | translate }}</mat-chip-option>
+        @for (r of roles; track r) {
+          <mat-chip-option [value]="r">
+            {{ 'roles.' + r | translate }}
+            @if (auth.user()?.role === r) {
+              <span class="yours">({{ 'help.yourRole' | translate }})</span>
+            }
+          </mat-chip-option>
+        }
+      </mat-chip-listbox>
+    </div>
+  </div>
+</div>
+
+<div class="help-body">
+  <nav class="toc no-print" [attr.aria-label]="'help.contents' | translate">
+    <h2 class="toc-title">{{ 'help.contents' | translate }}</h2>
+    @for (g of toc(); track g.title) {
+      <div class="toc-group">{{ g.title }}</div>
+      <ul>
+        @for (s of g.items; track s.id) {
+          <li>
+            <a [href]="'#' + s.id" (click)="$event.preventDefault(); go(s.id)">
+              <mat-icon aria-hidden="true">{{ s.icon }}</mat-icon>
+              <span>{{ s.title }}</span>
+            </a>
+          </li>
+        }
+      </ul>
+    }
+  </nav>
+
+  <main class="content">
+    <p class="visually-hidden" aria-live="polite">{{ 'help.count' | translate: { n: visible().length } }}</p>
+
+    @for (s of visible(); track s.id; let i = $index) {
+      @if (startsGroup(i)) {
+        <div class="group-title">{{ groupTitle(s) }}</div>
+      }
+      <section class="help-section" [id]="s.id" [attr.aria-labelledby]="s.id + '-h'">
+        <h2 [id]="s.id + '-h'" tabindex="-1">
+          <mat-icon aria-hidden="true">{{ s.icon }}</mat-icon>
+          {{ s.title }}
+        </h2>
+        <div class="for">
+          <span>{{ 'help.for' | translate }}</span>
+          @if (s.roles) {
+            @for (r of s.roles; track r) {
+              <span class="role-badge">{{ 'roles.' + r | translate }}</span>
+            }
+          } @else {
+            <span class="role-badge everyone">{{ 'help.everyone' | translate }}</span>
+          }
+        </div>
+
+        @for (b of s.blocks; track $index) {
+          @switch (b.k) {
+            @case ('h') {
+              <h3><ng-container *ngTemplateOutlet="text; context: { $implicit: b.parts }" /></h3>
+            }
+            @case ('p') {
+              <p><ng-container *ngTemplateOutlet="text; context: { $implicit: b.parts }" /></p>
+            }
+            @case ('steps') {
+              <ol class="steps">
+                @for (it of b.items; track $index) {
+                  <li><ng-container *ngTemplateOutlet="text; context: { $implicit: it }" /></li>
+                }
+              </ol>
+            }
+            @case ('list') {
+              <ul class="list">
+                @for (it of b.items; track $index) {
+                  <li><ng-container *ngTemplateOutlet="text; context: { $implicit: it }" /></li>
+                }
+              </ul>
+            }
+            @default {
+              <div class="note" [class.warn]="b.k === 'warn'">
+                <mat-icon aria-hidden="true">{{ b.k === 'warn' ? 'warning' : 'lightbulb' }}</mat-icon>
+                <p>
+                  <strong>{{ (b.k === 'warn' ? 'help.important' : 'help.tip') | translate }}</strong>
+                  <ng-container *ngTemplateOutlet="text; context: { $implicit: b.parts }" />
+                </p>
+              </div>
+            }
+          }
+        }
+      </section>
+    } @empty {
+      <div class="empty">
+        <mat-icon aria-hidden="true">search_off</mat-icon>
+        <p>{{ 'help.noResults' | translate }}</p>
+        <button mat-stroked-button type="button" (click)="query.set(''); role.set('all')">
+          {{ 'help.showAll' | translate }}
+        </button>
+      </div>
+    }
+
+    <footer class="help-foot">{{ 'help.footer' | translate }}</footer>
+  </main>
+</div>
+
+<!-- Kept on one line: whitespace between the parts would show before punctuation. -->
+<ng-template #text let-parts>@for (p of parts; track $index) {@if (p.b) {<strong>{{ p.t }}</strong>} @else {<span>{{ p.t }}</span>}}</ng-template>
