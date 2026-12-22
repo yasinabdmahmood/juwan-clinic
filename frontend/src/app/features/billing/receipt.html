@@ -1,0 +1,107 @@
+<div class="toolbar no-print">
+  <mat-button-toggle-group [value]="format()" (change)="setFormat($event.value)" [attr.aria-label]="'billing.paperSize' | translate">
+    <mat-button-toggle value="a4">A4</mat-button-toggle>
+    <mat-button-toggle value="a5">A5</mat-button-toggle>
+    <mat-button-toggle value="thermal">{{ 'billing.thermal' | translate }}</mat-button-toggle>
+  </mat-button-toggle-group>
+  <button mat-flat-button (click)="print()">
+    <mat-icon>print</mat-icon>
+    {{ 'billing.print' | translate }}
+  </button>
+  <button mat-button (click)="close()">{{ 'common.close' | translate }}</button>
+</div>
+
+@if (inv(); as i) {
+  <article class="receipt" [class]="'receipt fmt-' + format()">
+    <header class="head">
+      <div class="brand">
+        <span class="logo" aria-hidden="true">✿</span>
+        <div>
+          <div class="clinic">{{ 'app.name' | translate }}</div>
+          <div class="muted">{{ 'receipt.address' | translate }}</div>
+        </div>
+      </div>
+      <div class="doc-title">
+        <div class="title">{{ 'receipt.title' | translate }}</div>
+        <div><strong>{{ i.number }}</strong></div>
+        <div class="muted">{{ now | appDate: 'datetime' }}</div>
+      </div>
+    </header>
+
+    <section class="info">
+      <div><span class="label">{{ 'visits.patient' | translate }}:</span> <bdi>{{ i.patient_name }}</bdi> ({{ i.patient_file_number }})</div>
+      @if (i.patient_phone) {
+        <div><span class="label">{{ 'patients.phone' | translate }}:</span> <bdi dir="ltr">{{ i.patient_phone }}</bdi></div>
+      }
+      <div><span class="label">{{ 'visits.date' | translate }}:</span> {{ i.visit_date | appDate: 'datetime' }}</div>
+      <div><span class="label">{{ 'patients.department' | translate }}:</span> {{ lookups.department(i.department) | deptName }}</div>
+      @if (i.practitioner_name) {
+        <div><span class="label">{{ 'patients.practitioner' | translate }}:</span> {{ i.practitioner_name }}</div>
+      }
+    </section>
+
+    <table class="lines">
+      <thead>
+        <tr>
+          <th>{{ 'services.service' | translate }}</th>
+          <th class="num">{{ 'receipt.qty' | translate }}</th>
+          <th class="num hide-thermal">{{ 'services.price' | translate }}</th>
+          <th class="num">{{ 'billing.amountIqd' | translate }}</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (l of i.lines; track l.service) {
+          <tr>
+            <td>{{ l | localName }}</td>
+            <td class="num">{{ l.quantity }}</td>
+            <td class="num hide-thermal">{{ l.price | money: l.currency }}</td>
+            <td class="num">{{ l.total_iqd | money }}</td>
+          </tr>
+        }
+      </tbody>
+    </table>
+
+    <dl class="totals">
+      <div><dt>{{ 'billing.subtotal' | translate }}</dt><dd>{{ i.subtotal_iqd | money }}</dd></div>
+      @if (+i.discount_iqd) {
+        <div>
+          <dt>{{ 'billing.discount' | translate }}@if (i.discount_kind === 'percent') { ({{ +i.discount_value }}%) }</dt>
+          <dd>− {{ i.discount_iqd | money }}</dd>
+        </div>
+      }
+      <div class="strong"><dt>{{ 'billing.total' | translate }}</dt><dd>{{ i.total_iqd | money }}</dd></div>
+      <div><dt>{{ 'billing.paid' | translate }}</dt><dd>{{ i.paid_iqd | money }}</dd></div>
+      <div class="strong"><dt>{{ 'billing.balance' | translate }}</dt><dd>{{ i.balance_iqd | money }}</dd></div>
+    </dl>
+
+    @if (i.payments.length) {
+      <section class="payments">
+        <div class="label">{{ 'billing.payments' | translate }}</div>
+        @for (p of i.payments; track p.id) {
+          <div class="pay">
+            <span>{{ p.number }} · {{ p.date | appDate }} · {{ 'payMethod.' + p.method | translate }}</span>
+            <span>
+              {{ p.amount | money: p.currency }}
+              @if (p.currency === 'USD') { <span class="muted">({{ p.amount_iqd | money }})</span> }
+            </span>
+          </div>
+        }
+      </section>
+    }
+    @if (i.lines.length && i.exchange_rate) {
+      <p class="muted small">{{ 'billing.rateNote' | translate: { rate: (i.exchange_rate | money) } }}</p>
+    }
+
+    <footer class="foot">
+      <div>{{ 'receipt.thanks' | translate }}</div>
+      @if (printedBy) {
+        <div class="muted small">{{ 'receipt.issuedBy' | translate }}: {{ printedBy.first_name || printedBy.username }} {{ printedBy.last_name }}</div>
+      }
+      @if (format() !== 'thermal') {
+        <div class="sign">
+          <span>{{ 'receipt.signature' | translate }}</span>
+        </div>
+      }
+    </footer>
+  </article>
+}

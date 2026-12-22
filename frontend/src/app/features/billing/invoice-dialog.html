@@ -1,0 +1,213 @@
+<h2 mat-dialog-title class="title">
+  <span>{{ 'billing.bill' | translate }} {{ inv()?.number }}</span>
+  @if (inv(); as i) {
+    <span class="bill-status" [class]="'bill-status bill-status-' + i.status">{{ 'billStatus.' + i.status | translate }}</span>
+  }
+</h2>
+
+<mat-dialog-content>
+  @if (busy()) {
+    <mat-progress-bar mode="indeterminate" [attr.aria-label]="'common.loading' | translate" />
+  }
+  @if (error(); as err) {
+    <p class="error" role="alert"><mat-icon aria-hidden="true">error</mat-icon><span>{{ err }}</span></p>
+  }
+
+  @if (inv(); as i) {
+    <dl class="meta">
+      <div>
+        <dt>{{ 'visits.patient' | translate }}</dt>
+        <dd>
+          <a [routerLink]="['/patients', i.patient_id]" mat-dialog-close><bdi>{{ i.patient_name }}</bdi></a>
+          <span class="muted"> · {{ i.patient_file_number }}</span>
+        </dd>
+      </div>
+      <div>
+        <dt>{{ 'visits.date' | translate }}</dt>
+        <dd>{{ i.visit_date | appDate: 'datetime' }}</dd>
+      </div>
+      <div>
+        <dt>{{ 'patients.department' | translate }}</dt>
+        <dd>{{ lookups.department(i.department) | deptName }}</dd>
+      </div>
+      <div>
+        <dt>{{ 'patients.practitioner' | translate }}</dt>
+        <dd>{{ i.practitioner_name || '—' }}</dd>
+      </div>
+    </dl>
+
+    <table class="lines" [attr.aria-label]="'billing.services' | translate">
+      <thead>
+        <tr>
+          <th scope="col">{{ 'services.service' | translate }}</th>
+          <th scope="col" class="num">{{ 'visits.times' | translate }}</th>
+          <th scope="col" class="num">{{ 'services.price' | translate }}</th>
+          <th scope="col" class="num">{{ 'billing.amountIqd' | translate }}</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (l of i.lines; track l.service) {
+          <tr>
+            <td>{{ l | localName }}</td>
+            <td class="num">{{ l.quantity }}</td>
+            <td class="num">{{ l.price | money: l.currency }}</td>
+            <td class="num">{{ l.total_iqd | money }}</td>
+          </tr>
+        } @empty {
+          <tr>
+            <td colspan="4" class="muted">{{ 'billing.noServices' | translate }}</td>
+          </tr>
+        }
+      </tbody>
+      <tfoot>
+        <tr>
+          <th scope="row" colspan="3">{{ 'billing.subtotal' | translate }}</th>
+          <td class="num">{{ i.subtotal_iqd | money }}</td>
+        </tr>
+        @if (+i.discount_iqd) {
+          <tr>
+            <th scope="row" colspan="3">
+              {{ 'billing.discount' | translate }}
+              @if (i.discount_kind === 'percent') { ({{ +i.discount_value }}%) }
+            </th>
+            <td class="num">− {{ i.discount_iqd | money }}</td>
+          </tr>
+        }
+        <tr class="strong">
+          <th scope="row" colspan="3">{{ 'billing.total' | translate }}</th>
+          <td class="num">{{ i.total_iqd | money }}</td>
+        </tr>
+        <tr>
+          <th scope="row" colspan="3">{{ 'billing.paid' | translate }}</th>
+          <td class="num">{{ i.paid_iqd | money }}</td>
+        </tr>
+        <tr class="strong balance" [class.zero]="+i.balance_iqd <= 0">
+          <th scope="row" colspan="3">{{ 'billing.balance' | translate }}</th>
+          <td class="num">
+            {{ i.balance_iqd | money }}
+            @if (+i.balance_iqd > 0 && rate()) {
+              <div class="muted small">≈ {{ balanceUsd() | money: 'USD' }}</div>
+            }
+          </td>
+        </tr>
+      </tfoot>
+    </table>
+    @if (i.lines.length && i.lines[0]) {
+      <p class="muted small">{{ 'billing.rateNote' | translate: { rate: (i.exchange_rate | money) } }}</p>
+    }
+
+    @if (+i.subtotal_iqd > 0) {
+      <section class="box" [attr.aria-label]="'billing.discount' | translate">
+        <h3>{{ 'billing.discount' | translate }}</h3>
+        <div class="discount-row">
+          <mat-button-toggle-group
+            [value]="discountKind()"
+            (change)="discountKind.set($event.value)"
+            [attr.aria-label]="'billing.discountKind' | translate"
+          >
+            <mat-button-toggle value="none">{{ 'billing.noDiscount' | translate }}</mat-button-toggle>
+            <mat-button-toggle value="percent">%</mat-button-toggle>
+            <mat-button-toggle value="amount">{{ 'currency.IQDShort' | translate }}</mat-button-toggle>
+          </mat-button-toggle-group>
+          @if (discountKind() !== 'none') {
+            <mat-form-field subscriptSizing="dynamic" class="discount-value">
+              <mat-label>{{ (discountKind() === 'percent' ? 'billing.percent' : 'billing.amountIqd') | translate }}</mat-label>
+              <input matInput type="number" min="0" [ngModel]="discountValue()" (ngModelChange)="discountValue.set($event)" />
+            </mat-form-field>
+          }
+          <button mat-stroked-button type="button" (click)="applyDiscount()" [disabled]="busy()">
+            {{ 'billing.applyDiscount' | translate }}
+          </button>
+        </div>
+      </section>
+    }
+
+    @if (+i.balance_iqd > 0) {
+      <section class="box pay" [attr.aria-label]="'billing.takePayment' | translate">
+        <h3>{{ 'billing.takePayment' | translate }}</h3>
+        <form [formGroup]="payForm" (ngSubmit)="pay()" class="row g-2 align-items-start" novalidate>
+          <mat-form-field class="col-7 col-sm-4">
+            <mat-label>{{ 'billing.amount' | translate }}</mat-label>
+            <input matInput type="number" min="0.01" step="any" formControlName="amount" required />
+            <mat-error>{{ 'validation.required' | translate }}</mat-error>
+          </mat-form-field>
+          <mat-form-field class="col-5 col-sm-3">
+            <mat-label>{{ 'currency.label' | translate }}</mat-label>
+            <mat-select formControlName="currency" (selectionChange)="onCurrency($event.value)">
+              @for (c of currencies; track c) {
+                <mat-option [value]="c">{{ c }}</mat-option>
+              }
+            </mat-select>
+          </mat-form-field>
+          <mat-form-field class="col-12 col-sm-5">
+            <mat-label>{{ 'billing.method' | translate }}</mat-label>
+            <mat-select formControlName="method">
+              @for (m of methods; track m) {
+                <mat-option [value]="m">{{ 'payMethod.' + m | translate }}</mat-option>
+              }
+            </mat-select>
+          </mat-form-field>
+          <mat-form-field class="col-12 col-sm-8">
+            <mat-label>{{ 'billing.note' | translate }}</mat-label>
+            <input matInput formControlName="note" />
+          </mat-form-field>
+          <div class="col-12 col-sm-4">
+            <button mat-flat-button type="submit" class="pay-btn" [disabled]="busy()">
+              <mat-icon>payments</mat-icon>
+              {{ 'billing.recordPayment' | translate }}
+            </button>
+          </div>
+        </form>
+      </section>
+    }
+
+    <h3 class="section">{{ 'billing.payments' | translate }}</h3>
+    <ul class="payments">
+      @for (p of i.payments; track p.id) {
+        <li>
+          <div>
+            <strong>{{ p.amount | money: p.currency }}</strong>
+            @if (p.currency === 'USD') {
+              <span class="muted"> = {{ p.amount_iqd | money }}</span>
+            }
+            <div class="muted small">
+              {{ p.number }} · {{ p.date | appDate }} · {{ 'payMethod.' + p.method | translate }} · {{ p.received_by }}
+              @if (p.note) { · <bdi>{{ p.note }}</bdi> }
+            </div>
+          </div>
+          @if (canRemovePayments) {
+            <button
+              mat-icon-button
+              type="button"
+              (click)="removePayment(p)"
+              [disabled]="busy()"
+              [attr.aria-label]="'billing.removePayment' | translate"
+              [matTooltip]="'billing.removePayment' | translate"
+            >
+              <mat-icon>delete</mat-icon>
+            </button>
+          }
+        </li>
+      } @empty {
+        <li class="muted">{{ 'billing.noPayments' | translate }}</li>
+      }
+    </ul>
+  }
+</mat-dialog-content>
+
+<mat-dialog-actions align="end">
+  @if (inv(); as i) {
+    @if (+i.total_iqd > 0) {
+      <button mat-stroked-button [matMenuTriggerFor]="printMenu">
+        <mat-icon>print</mat-icon>
+        {{ 'billing.printReceipt' | translate }}
+      </button>
+      <mat-menu #printMenu="matMenu">
+        <button mat-menu-item (click)="print('a4')">{{ 'billing.printA4' | translate }}</button>
+        <button mat-menu-item (click)="print('a5')">{{ 'billing.printA5' | translate }}</button>
+        <button mat-menu-item (click)="print('thermal')">{{ 'billing.printThermal' | translate }}</button>
+      </mat-menu>
+    }
+  }
+  <button mat-button [mat-dialog-close]="changed">{{ 'common.close' | translate }}</button>
+</mat-dialog-actions>

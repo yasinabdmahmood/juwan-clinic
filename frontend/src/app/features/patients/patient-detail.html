@@ -47,6 +47,10 @@
             <dd>{{ p.address || '—' }}</dd>
             <dt>{{ 'patients.registered' | translate }}</dt>
             <dd>{{ p.created_at | appDate }}</dd>
+            @if (canBill) {
+              <dt>{{ 'billing.balanceOwed' | translate }}</dt>
+              <dd [class.owed]="balance() > 0">{{ balance() | money }}</dd>
+            }
           </dl>
         </section>
       </div>
@@ -117,6 +121,17 @@
                   <div class="visit-head">
                     <strong>{{ v.visit_date | appDate: 'datetime' }}</strong>
                     <span class="muted">{{ v.practitioner_name || '—' }}</span>
+                    @if (canBill && invoiceByVisit().get(v.id); as bill) {
+                      @if (bill.status !== 'no_charge') {
+                        <button class="bill-btn" (click)="openBill(bill)" [attr.aria-label]="('billing.bill' | translate) + ' ' + bill.number">
+                          <mat-icon aria-hidden="true">receipt_long</mat-icon>
+                          <span [class]="'bill-status bill-status-' + bill.status">{{ 'billStatus.' + bill.status | translate }}</span>
+                          @if (+bill.balance_iqd > 0) {
+                            <span class="owed">{{ bill.balance_iqd | money }}</span>
+                          }
+                        </button>
+                      }
+                    }
                     @if (canWrite) {
                       <button
                         mat-icon-button

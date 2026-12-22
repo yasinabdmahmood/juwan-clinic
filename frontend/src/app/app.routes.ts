@@ -1,13 +1,20 @@
 import { Routes } from '@angular/router';
 import { authGuard, guestGuard, roleGuard } from './core/guards';
 import { Shell } from './layout/shell';
-import { CLINICAL_READ, CLINICAL_WRITE } from './core/models';
+import { BILLING_ROLES, CLINICAL_READ, CLINICAL_WRITE, FINANCE_ROLES } from './core/models';
 
 export const routes: Routes = [
   {
     path: 'login',
     canActivate: [guestGuard],
     loadComponent: () => import('./features/login/login').then((m) => m.Login),
+  },
+  {
+    // Printable receipt, outside the app layout.
+    path: 'receipt/:id',
+    canActivate: [authGuard, roleGuard],
+    data: { roles: BILLING_ROLES },
+    loadComponent: () => import('./features/billing/receipt').then((m) => m.Receipt),
   },
   {
     path: '',
@@ -42,6 +49,24 @@ export const routes: Routes = [
         canActivate: [roleGuard],
         data: { roles: CLINICAL_READ },
         loadComponent: () => import('./features/visits/visit-list').then((m) => m.VisitList),
+      },
+      {
+        path: 'billing',
+        canActivate: [roleGuard],
+        data: { roles: BILLING_ROLES },
+        loadComponent: () => import('./features/billing/billing').then((m) => m.Billing),
+      },
+      {
+        path: 'expenses',
+        canActivate: [roleGuard],
+        data: { roles: FINANCE_ROLES },
+        loadComponent: () => import('./features/expenses/expenses').then((m) => m.Expenses),
+      },
+      {
+        path: 'reports',
+        canActivate: [roleGuard],
+        data: { roles: FINANCE_ROLES },
+        loadComponent: () => import('./features/reports/reports').then((m) => m.Reports),
       },
       {
         path: 'inventory',

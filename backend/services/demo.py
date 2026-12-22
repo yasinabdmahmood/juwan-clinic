@@ -10,7 +10,7 @@ from django.db import transaction
 from django.utils import timezone
 
 from accounts.models import Department, Role, User
-from finance.models import Currency
+from finance.models import Currency, Invoice
 from inventory.models import Item
 from inventory.stock import adjust_stock, apply_visit_items, record_purchase
 from patients.models import Visit
@@ -112,6 +112,7 @@ def create_catalog() -> tuple[int, int]:
         VisitService.objects.create(visit=visit, service=service, price=service.price, currency=service.currency)
         wanted = {r.item_id: r.quantity for r in service.default_items.all()}
         apply_visit_items(visit, wanted, visit.created_by or keeper)
+        Invoice.for_visit(visit).recalculate()
 
     # A couple of corrections so the alerts have something to show.
     adjust_stock(item=items["prp_kit"], new_quantity=3, note="Stock-take", user=keeper)

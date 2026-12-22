@@ -208,3 +208,113 @@ export interface VisitItemRow {
   unit: string;
   quantity: string;
 }
+
+// Finance
+export const BILLING_ROLES: Role[] = ['admin', 'manager', 'accountant', 'receptionist'];
+export const FINANCE_ROLES: Role[] = ['admin', 'manager', 'accountant'];
+
+export type InvoiceStatus = 'no_charge' | 'unpaid' | 'partial' | 'paid';
+export type DiscountKind = 'none' | 'amount' | 'percent';
+export type PaymentMethod = 'cash' | 'card' | 'transfer';
+export const PAYMENT_METHODS: PaymentMethod[] = ['cash', 'card', 'transfer'];
+
+export interface Payment {
+  id: number;
+  number: string;
+  invoice: number;
+  invoice_number: string;
+  patient_id: number;
+  patient_name: string;
+  date: string;
+  amount: string;
+  currency: Currency;
+  exchange_rate: string;
+  amount_iqd: string;
+  method: PaymentMethod;
+  note: string;
+  received_by: string;
+  created_at: string;
+}
+
+export interface InvoiceLine {
+  service: number;
+  name_en: string;
+  name_ar: string;
+  quantity: number;
+  price: string;
+  currency: Currency;
+  total_iqd: string;
+}
+
+export interface Invoice {
+  id: number;
+  number: string;
+  visit: number;
+  visit_date: string;
+  patient_id: number;
+  patient_name: string;
+  patient_file_number: string;
+  patient_phone: string;
+  case_title: string;
+  department: number;
+  practitioner_name: string;
+  exchange_rate: string;
+  lines: InvoiceLine[];
+  subtotal_iqd: string;
+  discount_kind: DiscountKind;
+  discount_value: string;
+  discount_iqd: string;
+  total_iqd: string;
+  paid_iqd: string;
+  balance_iqd: string;
+  status: InvoiceStatus;
+  payments: Payment[];
+}
+
+export interface ExpenseCategory {
+  id: number;
+  name_en: string;
+  name_ar: string;
+  code: string | null;
+  is_active: boolean;
+}
+
+export interface Expense {
+  id: number;
+  date: string;
+  category: number;
+  category_name_en: string;
+  category_name_ar: string;
+  department: number | null;
+  amount: string;
+  currency: Currency;
+  exchange_rate: string;
+  amount_iqd: string;
+  description: string;
+  from_stock: boolean;
+  created_by_name: string;
+  created_at: string;
+}
+
+export interface NamedAmount {
+  name_en?: string;
+  name_ar?: string;
+  name?: string;
+  amount: string;
+  count?: number;
+  department?: number;
+}
+
+export interface FinanceReport {
+  from: string;
+  to: string;
+  group: 'day' | 'month';
+  totals: Record<'collected' | 'billed' | 'discounts' | 'expenses' | 'profit' | 'stock_cost' | 'outstanding', string>;
+  series: { period: string; income: string; expenses: string }[];
+  by_department: NamedAmount[];
+  by_service: NamedAmount[];
+  by_practitioner: NamedAmount[];
+  expenses_by_category: NamedAmount[];
+  outstanding: { patient_id: number; name: string; file_number: string; phone: string; bills: number; balance: string; oldest: string }[];
+  stock_usage: { name_en: string; name_ar: string; unit: string; quantity: string; cost: string }[];
+}

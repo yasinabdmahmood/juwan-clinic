@@ -1,6 +1,9 @@
 import { HttpClient, HttpParams } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
-import { Appointment, Case, InventoryAlerts, Item, Service, StockMovement, Department, Page, Patient, PatientRow, Practitioner, User, Visit } from './models';
+import {
+  Appointment, Case, Currency, Department, DiscountKind, Expense, ExpenseCategory, FinanceReport, InventoryAlerts, Invoice,
+  Item, Page, Patient, PatientRow, PaymentMethod, Practitioner, Service, StockMovement, User, Visit,
+} from './models';
 
 export type Query = Record<string, string | number | boolean | null | undefined>;
 
@@ -142,5 +145,56 @@ export class ApiService {
   }
   setExchangeRate(iqd_per_usd: string) {
     return this.http.post<{ iqd_per_usd: string; effective_from: string | null; can_edit: boolean }>('/api/exchange-rate/', { iqd_per_usd });
+  }
+
+  // Billing
+  invoices(query: Query) {
+    return this.http.get<Page<Invoice>>('/api/invoices/', { params: params(query) });
+  }
+  invoice(id: number) {
+    return this.http.get<Invoice>(`/api/invoices/${id}/`);
+  }
+  invoiceForVisit(visitId: number) {
+    return this.http.get<Page<Invoice>>('/api/invoices/', { params: params({ visit: visitId }) });
+  }
+  setDiscount(id: number, discount_kind: DiscountKind, discount_value: string) {
+    return this.http.patch<Invoice>(`/api/invoices/${id}/`, { discount_kind, discount_value });
+  }
+  pay(id: number, body: { amount: string; currency: Currency; method: PaymentMethod; date?: string; note?: string }) {
+    return this.http.post<Invoice>(`/api/invoices/${id}/pay/`, body);
+  }
+  deletePayment(id: number) {
+    return this.http.delete(`/api/payments/${id}/`);
+  }
+
+  // Expenses
+  expenses(query: Query) {
+    return this.http.get<Page<Expense>>('/api/expenses/', { params: params(query) });
+  }
+  createExpense(e: Partial<Expense>) {
+    return this.http.post<Expense>('/api/expenses/', e);
+  }
+  updateExpense(id: number, e: Partial<Expense>) {
+    return this.http.patch<Expense>(`/api/expenses/${id}/`, e);
+  }
+  deleteExpense(id: number) {
+    return this.http.delete(`/api/expenses/${id}/`);
+  }
+  expenseCategories() {
+    return this.http.get<ExpenseCategory[]>('/api/expense-categories/');
+  }
+  createExpenseCategory(c: Partial<ExpenseCategory>) {
+    return this.http.post<ExpenseCategory>('/api/expense-categories/', c);
+  }
+  updateExpenseCategory(id: number, c: Partial<ExpenseCategory>) {
+    return this.http.patch<ExpenseCategory>(`/api/expense-categories/${id}/`, c);
+  }
+
+  // Reports
+  report(query: Query) {
+    return this.http.get<FinanceReport>('/api/reports/', { params: params(query) });
+  }
+  reportExcel(query: Query) {
+    return this.http.get('/api/reports/', { params: params({ ...query, export: 'xlsx' }), responseType: 'blob' });
   }
 }

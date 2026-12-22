@@ -1,3 +1,4 @@
+from rest_framework.exceptions import ValidationError
 from django.db import transaction
 from django.db.models import Count, Max, Q
 from rest_framework import viewsets
@@ -121,6 +122,10 @@ class VisitViewSet(viewsets.ModelViewSet):
     def perform_destroy(self, instance):
         from inventory.stock import apply_visit_items
 
+        from finance.models import Payment
+
+        if Payment.objects.filter(invoice__visit=instance).exists():
+            raise ValidationError({"detail": "This visit has payments. Remove them before deleting the visit."})
         # Give the visit's items back to stock before deleting it.
         apply_visit_items(instance, {}, self.request.user)
         instance.delete()

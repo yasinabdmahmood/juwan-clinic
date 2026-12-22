@@ -1,0 +1,136 @@
+.filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  align-items: center;
+  margin-block-end: 16px;
+}
+
+.range {
+  width: 260px;
+}
+
+.dept {
+  width: 220px;
+}
+
+h2 {
+  font: var(--mat-sys-title-medium);
+  margin: 0 0 12px;
+}
+
+.card-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.tiles {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+
+  @media (min-width: 1100px) {
+    grid-template-columns: repeat(3, 1fr);
+  }
+  gap: 12px;
+}
+
+.tile {
+  padding: 16px;
+  border-radius: 16px;
+  background: var(--mat-sys-surface-container-lowest, #fff);
+  border: 1px solid var(--mat-sys-outline-variant);
+}
+
+.tile-label {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font: var(--mat-sys-label-large);
+  color: var(--mat-sys-on-surface-variant);
+}
+
+.key {
+  display: inline-block;
+  width: 12px;
+  height: 3px;
+  border-radius: 2px;
+}
+
+.tile-value {
+  margin-block: 4px;
+  font: var(--mat-sys-headline-small);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.tile-note {
+  font: var(--mat-sys-body-small);
+  color: var(--mat-sys-on-surface-variant);
+}
+
+.tile-hero {
+  background: #e3f4e5;
+  border-color: #b5dcb9;
+
+  .tile-value {
+    color: #1b5e20;
+  }
+}
+
+.tile-hero.loss {
+  background: var(--mat-sys-error-container);
+  border-color: transparent;
+
+  .tile-value {
+    color: var(--mat-sys-on-error-container);
+  }
+}
+
+.expenses-card {
+  --bar-color: #f47230;
+}
+
+.data-table {
+  width: 100%;
+  border-collapse: collapse;
+
+  th,
+  td {
+    padding: 8px 4px;
+    text-align: start;
+    border-block-end: 1px solid var(--mat-sys-outline-variant);
+  }
+
+  thead th {
+    font: var(--mat-sys-label-large);
+    color: var(--mat-sys-on-surface-variant);
+  }
+
+  .num {
+    text-align: end;
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+  }
+
+  a {
+    color: var(--mat-sys-primary);
+  }
+}
+
+.muted {
+  color: var(--mat-sys-on-surface-variant);
+  font: var(--mat-sys-body-small);
+}
+
+.nowrap {
+  white-space: nowrap;
+}
+
+.owed {
+  color: var(--mat-sys-error);
+  font-weight: 500;
+}

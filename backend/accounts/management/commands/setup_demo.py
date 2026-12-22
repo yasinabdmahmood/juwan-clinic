@@ -50,6 +50,11 @@ class Command(BaseCommand):
         n_items, n_services = create_catalog()
         if n_items:
             self.stdout.write(f"Added {n_items} stock items and {n_services} services.")
+        from finance.demo import create_sample_finance
+
+        n_pay, n_exp = create_sample_finance()
+        if n_pay or n_exp:
+            self.stdout.write(f"Added {n_pay} sample payments and {n_exp} expenses.")
         from appointments.demo import create_sample_appointments
 
         created = create_sample_appointments()

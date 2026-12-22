@@ -12,7 +12,7 @@ import { catchError, combineLatest, forkJoin, map, of, switchMap } from 'rxjs';
 import { ApiService } from '../../core/api.service';
 import { AuthService } from '../../core/auth.service';
 import { LookupsService } from '../../core/lookups.service';
-import { CLINICAL_WRITE, Case, Patient, Visit } from '../../core/models';
+import { BILLING_ROLES, CLINICAL_WRITE, Case, Invoice, Patient, Visit } from '../../core/models';
 import { NotifyService } from '../../core/notify.service';
 import { AppDatePipe } from '../../shared/dates';
 import { LocalNamePipe, MoneyPipe, QtyPipe } from '../../shared/money';
@@ -20,11 +20,13 @@ import { DeptNamePipe } from '../../shared/dept-name.pipe';
 import { CaseDialog } from './case-dialog';
 import { PatientDialog } from './patient-dialog';
 import { VisitDialog } from './visit-dialog';
+import { InvoiceDialog } from '../billing/invoice-dialog';
 
 interface Data {
   patient: Patient | null;
   cases: Case[];
   visits: Visit[];
+  invoices: Invoice[];
   notFound: boolean;
 }
 
@@ -55,6 +57,7 @@ export class PatientDetail {
   private notify = inject(NotifyService);
   protected lookups = inject(LookupsService);
   protected canWrite = inject(AuthService).hasRole(...CLINICAL_WRITE);
+  protected canBill = inject(AuthService).hasRole(...BILLING_ROLES);
 
   private reload = signal(0);
 
@@ -65,9 +68,12 @@ export class PatientDetail {
           patient: this.api.patient(+id),
           cases: this.api.cases({ patient: id }),
           visits: this.api.visits({ patient: id, page_size: 200 }).pipe(map((p) => p.results)),
+          invoices: this.canBill
+            ? this.api.invoices({ patient: id, page_size: 200 }).pipe(map((p) => p.results))
+            : of([] as Invoice[]),
         }).pipe(
           map((d): Data => ({ ...d, notFound: false })),
-          catchError(() => of<Data>({ patient: null, cases: [], visits: [], notFound: true })),
+          catchError(() => of<Data>({ patient: null, cases: [], visits: [], invoices: [], notFound: true })),
         ),
       ),
     ),
@@ -83,6 +89,14 @@ export class PatientDetail {
     }
     return out;
   });
+
+  protected invoiceByVisit = computed(() => new Map((this.data()?.invoices ?? []).map((i) => [i.visit, i])));
+  protected balance = computed(() => (this.data()?.invoices ?? []).reduce((sum, i) => sum + Number(i.balance_iqd), 0));
+
+  protected openBill(i: Invoice) {
+    const ref = this.dialog.open(InvoiceDialog, { data: i.id, width: '760px', maxWidth: '95vw' });
+    ref.afterClosed().subscribe(() => ref.componentInstance.changed && this.reload.update((n) => n + 1));
+  }
 
   protected editPatient() {
     this.dialog

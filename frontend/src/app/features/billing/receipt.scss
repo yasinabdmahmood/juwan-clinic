@@ -1,0 +1,228 @@
+:host {
+  display: block;
+  min-height: 100vh;
+  background: #eceff1;
+  padding: 16px;
+}
+
+.toolbar {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  margin-block-end: 16px;
+}
+
+.receipt {
+  margin: 0 auto;
+  background: #fff;
+  color: #1c1b1f;
+  box-shadow: 0 2px 12px rgb(0 0 0 / 15%);
+  font-size: 13px;
+  line-height: 1.45;
+}
+
+.fmt-a4 {
+  width: 210mm;
+  min-height: 297mm;
+  padding: 16mm;
+}
+
+.fmt-a5 {
+  width: 148mm;
+  min-height: 210mm;
+  padding: 10mm;
+  font-size: 11.5px;
+}
+
+.fmt-thermal {
+  width: 80mm;
+  padding: 4mm;
+  font-size: 11px;
+
+  .head {
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    border-block-end: 1px dashed #000;
+  }
+
+  .doc-title {
+    text-align: center;
+  }
+
+  .info {
+    display: block;
+  }
+
+  .hide-thermal {
+    display: none;
+  }
+
+  .lines th,
+  .lines td {
+    padding: 2px 0;
+    border-color: transparent;
+  }
+
+  .lines thead th {
+    border-block-end: 1px dashed #000;
+  }
+
+  .totals {
+    border-block-start: 1px dashed #000;
+    width: 100%;
+  }
+
+  .foot {
+    text-align: center;
+    border-block-start: 1px dashed #000;
+  }
+}
+
+.head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 12px;
+  padding-block-end: 8px;
+  border-block-end: 2px solid #9c2a6b;
+}
+
+.brand {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+
+.logo {
+  font-size: 2em;
+  color: #9c2a6b;
+}
+
+.clinic {
+  font-size: 1.4em;
+  font-weight: 700;
+  color: #9c2a6b;
+}
+
+.doc-title {
+  text-align: end;
+
+  .title {
+    font-size: 1.2em;
+    font-weight: 600;
+  }
+}
+
+.muted {
+  color: #5f5d66;
+}
+
+.small {
+  font-size: 0.85em;
+}
+
+.label {
+  color: #5f5d66;
+  margin-inline-end: 4px;
+}
+
+.info {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 2px 16px;
+  margin-block: 12px;
+}
+
+.lines {
+  width: 100%;
+  border-collapse: collapse;
+
+  th,
+  td {
+    padding: 6px 4px;
+    text-align: start;
+    border-block-end: 1px solid #ddd;
+  }
+
+  thead th {
+    background: #f6eef3;
+  }
+
+  .num {
+    text-align: end;
+    white-space: nowrap;
+  }
+}
+
+.fmt-thermal .lines thead th {
+  background: none;
+}
+
+.totals {
+  width: 60%;
+  margin-block: 12px 0;
+  margin-inline-start: auto;
+
+  div {
+    display: flex;
+    justify-content: space-between;
+    padding: 2px 0;
+  }
+
+  dd {
+    margin: 0;
+    white-space: nowrap;
+  }
+
+  .strong {
+    font-weight: 700;
+  }
+}
+
+.payments {
+  margin-block-start: 12px;
+
+  .pay {
+    display: flex;
+    justify-content: space-between;
+    gap: 8px;
+  }
+}
+
+.foot {
+  margin-block-start: 16px;
+  padding-block-start: 8px;
+}
+
+.sign {
+  margin-block-start: 40px;
+  display: flex;
+  justify-content: flex-end;
+
+  span {
+    border-block-start: 1px solid #000;
+    padding: 4px 32px 0;
+  }
+}
+
+@media print {
+  :host {
+    background: none;
+    padding: 0;
+    min-height: 0;
+  }
+
+  .no-print {
+    display: none !important;
+  }
+
+  .receipt {
+    box-shadow: none;
+    width: auto;
+    min-height: 0;
+    padding: 0;
+  }
+}

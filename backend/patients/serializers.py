@@ -169,6 +169,10 @@ class VisitSerializer(serializers.ModelSerializer):
             request = self.context["request"]
             lang = "ar" if request.headers.get("Accept-Language", "").startswith("ar") else "en"
             apply_visit_items(visit, wanted, request.user, lang)
+        if services is not None:
+            from finance.models import Invoice
+
+            Invoice.for_visit(visit).recalculate()
 
     def validate_case(self, case):
         if not visible_cases(self.context["request"].user).filter(pk=case.pk).exists():

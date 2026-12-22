@@ -1,0 +1,199 @@
+<div class="page">
+  <div class="page-header">
+    <h1>{{ 'reports.title' | translate }}</h1>
+    <button mat-flat-button (click)="exportExcel()" [disabled]="exporting() || !report()">
+      <mat-icon>download</mat-icon>
+      {{ 'reports.export' | translate }}
+    </button>
+  </div>
+
+  <div class="surface-card filters" role="search">
+    <mat-button-toggle-group [value]="preset()" (change)="setPreset($event.value)" [attr.aria-label]="'reports.period' | translate">
+      <mat-button-toggle value="thisMonth">{{ 'reports.thisMonth' | translate }}</mat-button-toggle>
+      <mat-button-toggle value="lastMonth">{{ 'reports.lastMonth' | translate }}</mat-button-toggle>
+      <mat-button-toggle value="last3">{{ 'reports.last3' | translate }}</mat-button-toggle>
+      <mat-button-toggle value="thisYear">{{ 'reports.thisYear' | translate }}</mat-button-toggle>
+    </mat-button-toggle-group>
+    <mat-form-field subscriptSizing="dynamic" class="range">
+      <mat-label>{{ 'reports.dates' | translate }}</mat-label>
+      <mat-date-range-input [rangePicker]="range">
+        <input matStartDate [ngModel]="from()" (ngModelChange)="setFrom($event)" [placeholder]="'common.from' | translate" />
+        <input matEndDate [ngModel]="to()" (ngModelChange)="setTo($event)" [placeholder]="'common.to' | translate" />
+      </mat-date-range-input>
+      <mat-datepicker-toggle matIconSuffix [for]="range" />
+      <mat-date-range-picker #range />
+    </mat-form-field>
+    <mat-form-field subscriptSizing="dynamic" class="dept">
+      <mat-label>{{ 'patients.department' | translate }}</mat-label>
+      <mat-select [ngModel]="department()" (ngModelChange)="department.set($event)">
+        <mat-option [value]="null">{{ 'reports.allDepartments' | translate }}</mat-option>
+        @for (d of lookups.departments(); track d.id) {
+          <mat-option [value]="d.id">{{ d | deptName }}</mat-option>
+        }
+      </mat-select>
+    </mat-form-field>
+  </div>
+
+  @if (loading()) {
+    <mat-progress-bar mode="indeterminate" [attr.aria-label]="'common.loading' | translate" />
+  }
+
+  @if (report(); as r) {
+    <section class="tiles" [attr.aria-label]="'reports.summary' | translate">
+      <div class="tile">
+        <div class="tile-label"><span class="key" [style.background]="incomeColor"></span>{{ 'reports.collected' | translate }}</div>
+        <div class="tile-value">{{ r.totals.collected | money }}</div>
+        <div class="tile-note">{{ 'reports.collectedNote' | translate }}</div>
+      </div>
+      <div class="tile">
+        <div class="tile-label"><span class="key" [style.background]="expenseColor"></span>{{ 'reports.expenses' | translate }}</div>
+        <div class="tile-value">{{ r.totals.expenses | money }}</div>
+        <div class="tile-note">{{ 'reports.expensesNote' | translate }}</div>
+      </div>
+      <div class="tile tile-hero" [class.loss]="num(r.totals.profit) < 0">
+        <div class="tile-label">{{ (num(r.totals.profit) < 0 ? 'reports.loss' : 'reports.profit') | translate }}</div>
+        <div class="tile-value">{{ r.totals.profit | money }}</div>
+        <div class="tile-note">{{ 'reports.profitNote' | translate }}</div>
+      </div>
+      <div class="tile">
+        <div class="tile-label">{{ 'reports.billed' | translate }}</div>
+        <div class="tile-value">{{ r.totals.billed | money }}</div>
+        <div class="tile-note">{{ 'reports.discountsGiven' | translate: { amount: (r.totals.discounts | money) } }}</div>
+      </div>
+      <div class="tile">
+        <div class="tile-label">{{ 'reports.outstanding' | translate }}</div>
+        <div class="tile-value">{{ r.totals.outstanding | money }}</div>
+        <div class="tile-note">{{ 'reports.outstandingNote' | translate }}</div>
+      </div>
+      <div class="tile">
+        <div class="tile-label">{{ 'reports.stockCost' | translate }}</div>
+        <div class="tile-value">{{ r.totals.stock_cost | money }}</div>
+        <div class="tile-note">{{ 'reports.stockCostNote' | translate }}</div>
+      </div>
+    </section>
+
+    <section class="surface-card mt-3" aria-labelledby="trend-title">
+      <div class="card-head">
+        <h2 id="trend-title">{{ 'reports.trend' | translate }}</h2>
+        <mat-slide-toggle [checked]="showTable()" (change)="showTable.set($event.checked)">
+          {{ 'reports.showTable' | translate }}
+        </mat-slide-toggle>
+      </div>
+      @if (showTable()) {
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th scope="col">{{ 'reports.periodCol' | translate }}</th>
+              <th scope="col" class="num">{{ 'reports.income' | translate }}</th>
+              <th scope="col" class="num">{{ 'reports.expenses' | translate }}</th>
+              <th scope="col" class="num">{{ 'reports.profit' | translate }}</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (row of rowsOf(r); track $index) {
+              <tr>
+                <td>{{ row.label }}</td>
+                <td class="num">{{ row.income | money }}</td>
+                <td class="num">{{ row.expenses | money }}</td>
+                <td class="num">{{ row.income - row.expenses | money }}</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      } @else {
+        <app-trend-chart
+          [labels]="periodLabels()"
+          [series]="trend()"
+          [locale]="locale"
+          [rtl]="ar"
+          [unit]="'currency.IQDShort' | translate"
+          [ariaLabel]="'reports.trendAria' | translate"
+        />
+      }
+    </section>
+
+    <div class="row g-3 mt-1">
+      <div class="col-12 col-xl-6">
+        <section class="surface-card h-100" aria-labelledby="dept-title">
+          <h2 id="dept-title">{{ 'reports.byDepartment' | translate }}</h2>
+          <app-bar-list [rows]="byDepartment()" [caption]="'reports.byDepartment' | translate" [empty]="'reports.nothing' | translate" />
+        </section>
+      </div>
+      <div class="col-12 col-xl-6">
+        <section class="surface-card h-100" aria-labelledby="prac-title">
+          <h2 id="prac-title">{{ 'reports.byPractitioner' | translate }}</h2>
+          <app-bar-list [rows]="byPractitioner()" [caption]="'reports.byPractitioner' | translate" [empty]="'reports.nothing' | translate" />
+        </section>
+      </div>
+      <div class="col-12 col-xl-6">
+        <section class="surface-card h-100" aria-labelledby="svc-title">
+          <h2 id="svc-title">{{ 'reports.byService' | translate }}</h2>
+          <app-bar-list [rows]="byService()" [caption]="'reports.byService' | translate" [empty]="'reports.nothing' | translate" />
+        </section>
+      </div>
+      <div class="col-12 col-xl-6">
+        <section class="surface-card h-100 expenses-card" aria-labelledby="cat-title">
+          <h2 id="cat-title">{{ 'reports.byCategory' | translate }}</h2>
+          <app-bar-list [rows]="byCategory()" [caption]="'reports.byCategory' | translate" [empty]="'reports.nothing' | translate" />
+        </section>
+      </div>
+      <div class="col-12 col-xl-6">
+        <section class="surface-card h-100" aria-labelledby="owed-title">
+          <h2 id="owed-title">{{ 'reports.outstandingTitle' | translate }}</h2>
+          @if (r.outstanding.length) {
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th scope="col">{{ 'visits.patient' | translate }}</th>
+                  <th scope="col">{{ 'reports.oldest' | translate }}</th>
+                  <th scope="col" class="num">{{ 'billing.balance' | translate }}</th>
+                </tr>
+              </thead>
+              <tbody>
+                @for (o of r.outstanding; track o.patient_id) {
+                  <tr>
+                    <td>
+                      <a [routerLink]="['/patients', o.patient_id]"><bdi>{{ o.name }}</bdi></a>
+                      <div class="muted"><bdi dir="ltr">{{ o.phone }}</bdi> · {{ 'reports.bills' | translate: { n: o.bills } }}</div>
+                    </td>
+                    <td class="nowrap">{{ o.oldest | appDate }}</td>
+                    <td class="num owed">{{ o.balance | money }}</td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          } @else {
+            <p class="muted">{{ 'reports.noneOwed' | translate }}</p>
+          }
+        </section>
+      </div>
+      <div class="col-12 col-xl-6">
+        <section class="surface-card h-100" aria-labelledby="stock-title">
+          <h2 id="stock-title">{{ 'reports.stockUsed' | translate }}</h2>
+          @if (r.stock_usage.length) {
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th scope="col">{{ 'inventory.item' | translate }}</th>
+                  <th scope="col" class="num">{{ 'inventory.quantity' | translate }}</th>
+                  <th scope="col" class="num">{{ 'reports.cost' | translate }}</th>
+                </tr>
+              </thead>
+              <tbody>
+                @for (s of r.stock_usage.slice(0, 10); track $index) {
+                  <tr>
+                    <td>{{ itemName(s) }}</td>
+                    <td class="num">{{ s.quantity | qty }} {{ 'units.' + s.unit | translate }}</td>
+                    <td class="num">{{ s.cost | money }}</td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          } @else {
+            <p class="muted">{{ 'reports.nothing' | translate }}</p>
+          }
+        </section>
+      </div>
+    </div>
+  }
+</div>

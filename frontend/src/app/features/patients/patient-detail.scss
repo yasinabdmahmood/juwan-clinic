@@ -185,3 +185,31 @@ mat-panel-description {
   background: var(--mat-sys-primary-container);
   color: var(--mat-sys-on-primary-container);
 }
+
+.owed {
+  color: var(--mat-sys-error);
+  font-weight: 500;
+}
+
+.bill-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 2px 8px;
+  border: 1px solid var(--mat-sys-outline-variant);
+  border-radius: 16px;
+  background: none;
+  font: var(--mat-sys-body-small);
+  cursor: pointer;
+
+  mat-icon {
+    font-size: 18px;
+    width: 18px;
+    height: 18px;
+    color: var(--mat-sys-primary);
+  }
+
+  &:hover {
+    background: var(--mat-sys-surface-container-low);
+  }
+}
