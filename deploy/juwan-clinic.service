@@ -1,0 +1,16 @@
+# Copy to /etc/systemd/system/ on the server. Expects the code in
+# /srv/juwan-clinic, owned by a system user called "clinic".
+[Unit]
+Description=Juwan Clinic (Django)
+After=network.target
+
+[Service]
+User=clinic
+Group=clinic
+WorkingDirectory=/srv/juwan-clinic/backend
+EnvironmentFile=/etc/juwan-clinic.env
+ExecStart=/srv/juwan-clinic/backend/.venv/bin/gunicorn config.wsgi:application --bind 127.0.0.1:8020 --workers 2
+Restart=on-failure
+
+[Install]
+WantedBy=multi-user.target

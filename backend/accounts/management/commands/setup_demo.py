@@ -1,3 +1,5 @@
+import os
+
 from django.core.management.base import BaseCommand
 
 from accounts.models import Department, Role, User
@@ -22,11 +24,12 @@ USERS = [
     ("inventory", "Zainab", "Mahdi", Role.INVENTORY, ["Skin care"]),
 ]
 
-PASSWORD = "demo1234"
+# On a public server set DEMO_PASSWORD: the default is written in the README.
+PASSWORD = os.environ.get("DEMO_PASSWORD") or "demo1234"
 
 
 class Command(BaseCommand):
-    help = "Create demo departments and one login per role (password: demo1234)."
+    help = "Create demo departments and one login per role (password: DEMO_PASSWORD or demo1234)."
 
     def handle(self, *args, **options):
         depts = {}
@@ -63,5 +66,5 @@ class Command(BaseCommand):
         if n_pay or n_exp:
             self.stdout.write(f"Added {n_pay} sample payments and {n_exp} expenses.")
         self.stdout.write(self.style.SUCCESS(
-            f"Demo ready. Log in as any of: {', '.join(u[0] for u in USERS)} (password {PASSWORD})"
+            f"Demo ready. Log in as any of: {', '.join(u[0] for u in USERS)} (password: {'from DEMO_PASSWORD' if os.environ.get('DEMO_PASSWORD') else PASSWORD})"
         ))

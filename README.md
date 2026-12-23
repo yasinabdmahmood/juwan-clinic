@@ -85,6 +85,15 @@ cd backend
 Tests cover the risky parts: department access rules, stock deduction and returns,
 money totals and dollar conversion, and what each role can reach.
 
+## On a server
+
+`run.py` is for a laptop only. A server runs Django with gunicorn
+(`deploy/juwan-clinic.service`) and serves the built frontend
+(`npm run build`, output in `frontend/dist/frontend/browser`) from a web server that
+passes `/api`, `/admin` and `/static` on. Settings come from environment variables, listed in
+`deploy/clinic.env.example`. Set `DEMO_PASSWORD` before the first `setup_demo`, because
+the default password above is public.
+
 ## Known prototype limits
 
 These are expected to be addressed in the professional rebuild:
