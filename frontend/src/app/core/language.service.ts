@@ -1,5 +1,7 @@
 import { Injectable, inject } from '@angular/core';
+import { Title } from '@angular/platform-browser';
 import { TranslateService } from '@ngx-translate/core';
+import { tap } from 'rxjs';
 
 export type Lang = 'ar' | 'en';
 const STORAGE_KEY = 'lang';
@@ -18,10 +20,14 @@ export function applyStoredLanguageToDocument(): void {
 @Injectable({ providedIn: 'root' })
 export class LanguageService {
   private translate = inject(TranslateService);
+  private title = inject(Title);
   readonly current: Lang = storedLanguage();
 
   init() {
-    return this.translate.use(this.current);
+    // The browser tab shows the clinic name in the chosen language.
+    return this.translate
+      .use(this.current)
+      .pipe(tap(() => this.title.setTitle(this.translate.instant('app.name'))));
   }
 
   /** Switching reloads the page so every component and overlay flips direction cleanly. */
