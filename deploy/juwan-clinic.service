@@ -9,7 +9,7 @@ User=clinic
 Group=clinic
 WorkingDirectory=/srv/juwan-clinic/backend
 EnvironmentFile=/etc/juwan-clinic.env
-ExecStart=/srv/juwan-clinic/backend/.venv/bin/gunicorn config.wsgi:application --bind 127.0.0.1:8000 --workers 2
+ExecStart=/srv/juwan-clinic/backend/.venv/bin/gunicorn config.wsgi:application --bind 127.0.0.1:8020 --workers 2
 Restart=on-failure
 
 [Install]
